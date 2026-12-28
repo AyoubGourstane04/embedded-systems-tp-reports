@@ -1,0 +1,13 @@
+configuration,repetition,pipes_us,socketpair_us
+pc,1,25.545,25.325
+pc,2,25.482,25.501
+pc,3,26.029,25.280
+arm1176,1,26.722,25.466
+arm1176,2,26.712,25.278
+arm1176,3,27.080,25.993
+meme_cpu,1,2.008,3.707
+meme_cpu,2,2.297,3.243
+meme_cpu,3,1.879,3.293
+cpu_distincts,1,25.806,25.718
+cpu_distincts,2,25.641,25.608
+cpu_distincts,3,25.390,25.391

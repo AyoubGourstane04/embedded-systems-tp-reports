@@ -1,0 +1,137 @@
+\exercise{1}{Création et fin des processus}
+
+Expériences sous Ubuntu 26.04.1 dans WSL 2. Le parent numérote les fils à partir de zéro. Chaque fils affiche ses identifiants, attend i secondes, puis transmet le code 10 + i avec \_exit.
+
+\answer{1--2}{Terminaison normale et SIGKILL}
+
+Les trois codes normaux sont 10, 11, 12. Dans le second terminal, kill -9 1329 a tué un fils de la nouvelle série. Le père a obtenu WIFSIGNALED vrai et WTERMSIG égal à 9 (SIGKILL). Il utilise WEXITSTATUS uniquement si WIFEXITED est vrai.
+
+\answer{3--4}{Zombies et adoption}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP2/figure-01.png}
+\caption{Capture directe des commandes ps. La colonne STAT et les PPID renseignent les deux situations.}
+\end{figure}
+
+Pendant l’attente de 30 s avant wait, les fils 750 et 751 apparaissent en Z+. Ils ont terminé. Le noyau conserve leur statut jusqu’à sa collecte. Le + désigne un processus dans le groupe de premier plan du terminal.
+
+Les orphelins 805 et 806 ont d’abord le PPID 803, puis le PPID 330 après la sortie de leur père. Dans cette session, le nouveau père est un processus /init de WSL, affiché comme Relay(333). Le S indique une attente interruptible.
+
+\answer{5}{Exécution d’une autre commande}
+
+Le fils remplace son image avec execlp pour exécuter ls -l /etc. Le père attend waitpid et calcule le temps écoulé avec CLOCK\_MONOTONIC. Le relevé donne 4,975 ms et le code 0. La mesure inclut la création du fils, le lancement de ls, sa sortie et l’attente du parent.
+
+\exercise{2}{Tubes anonymes}
+
+\answer{1}{Flux du père vers le fils}
+
+Le parent ferme la lecture et écrit cinq lignes. Le fils ferme son écriture, lit le flux et convertit chaque octet avec toupper appliqué à un unsigned char. Dès que le dernier descripteur d’écriture est fermé et que les octets ont été lus, read retourne 0.
+
+\answer{2}{Deux flux en sens opposés}
+
+Le premier tube transporte les requêtes. Le second transporte les réponses. Chaque processus ferme les deux extrémités inutiles. Le lot de cinq lignes est assez petit pour tenir dans les buffers. Le parent peut donc fermer le premier tube après ses écritures puis lire les réponses du second jusqu’à EOF.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP2/figure-02.png}
+\caption{Terminal des essais de tubes. Les lignes renvoyées et l’EOF sont visibles.}
+\end{figure}
+
+\answer{3}{Écriture alors que le lecteur est fermé}
+
+Lorsque le parent écrit après la fermeture de la dernière extrémité de lecture, l’action par défaut de SIGPIPE termine le processus. Le shell a donné 141, soit 128 + 13. Avec SIGPIPE ignoré, write renvoie -1 et errno vaut EPIPE. Le programme affiche Broken pipe.
+
+\answer{4}{Lecture de la sortie d’un pipeline}
+
+popen ouvre la sortie de ps -e | wc -l. fscanf lit un entier et pclose permet de contrôler le statut. Cette exécution a compté 105 lignes, soit 104 processus après retrait de l’en-tête. Le pipeline et les processus du poste influencent le relevé.
+
+\exercise{3}{Signaux et attente}
+
+\answer{1}{Trois interruptions clavier}
+
+Un pseudo-terminal a envoyé trois caractères Ctrl-C et les trois interruptions ont été affichées. Le gestionnaire installé par sigaction incrémente un volatile sig\_atomic\_t. Le programme appelle printf dans la boucle principale, car printf n’est pas async-signal-safe.
+
+Le signal est bloqué pendant le test du compteur. sigsuspend rétablit temporairement le masque et attend atomiquement. Cette opération évite la perte de réveil qui peut se produire entre le test du compteur et pause.
+
+\answer{2}{Dix signaux d’horloge}
+
+setitimer arme ITIMER\_REAL avec une première échéance et une période d’une seconde. Chaque SIGALRM incrémente le compteur. Le programme affiche dix lignes, de tic 1 à tic 10, puis se termine.
+
+\answer{3}{Récolte de cinq fils}
+
+Un signal SIGCHLD peut représenter plusieurs terminaisons. Le gestionnaire préserve errno et appelle waitpid(-1, NULL, WNOHANG) jusqu’à épuisement. Une valeur positive identifie un enfant récolté. Un résultat nul indique qu’aucun enfant n’est collectable immédiatement.
+
+\VerbatimInput{report_assets/TP2/code-01.txt}
+
+Le compteur a atteint cinq et ps a affiché l’en-tête seul tandis que le père vivait encore. ECHILD confirme que le père n’avait plus d’enfant à récolter.
+
+\answer{4}{Suspension et reprise}
+
+sigaction(SIGSTOP) a échoué avec EINVAL. Après kill -STOP, ps a relevé T+ pour signaux. Après kill -CONT, le même processus de calcul était en R+. SIGSTOP est géré par le noyau et ne peut être intercepté, bloqué ou ignoré.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP2/figure-03.png}
+\caption{Extrait de la capture du terminal réel. Le journal C.log contient la séquence complète.}
+\end{figure}
+
+\exercise{4}{Sockets Unix et performances IPC}
+
+\answer{1}{Serveur d’écho et client}
+
+Le serveur crée une socket AF\_UNIX/SOCK\_STREAM et associe /tmp/tp2.sock avec bind. Il appelle listen, puis accepte les clients dans une boucle. Chaque bloc reçu est converti en majuscules et renvoyé. Une lecture à zéro clôt la session du client.
+
+Le client établit la connexion et envoie son message. shutdown(SHUT\_WR) signale la fin des données tout en gardant le côté lecture ouvert. Le client lit la réponse jusqu’à EOF. Les écritures partielles sont gérées par une boucle.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP2/figure-04.png}
+\caption{Essais réels avec le client C et nc. Le contrôle compare aussi les deux lignes retournées.}
+\end{figure}
+
+\subsubsection*{Résultats et fin de session}
+
+Le client C a reçu BONJOUR SOCKET. nc -N -U a reçu DEUXIEME LIGNE et LIGNE SUIVANTE. Les deux essais ont utilisé le même serveur. La terminaison par SIGTERM a fermé le socket et retiré le fichier d’adresse.
+
+\subsubsection*{Propriétés du flux}
+
+SOCK\_STREAM livre une suite d’octets. Un appel read peut recevoir une partie d’une ligne ou plusieurs lignes. La mise en majuscules opère octet par octet et préserve les séparateurs. Le serveur traite les connexions l’une après l’autre.
+
+\answer{2}{Aller-retour d’un octet}
+
+Le père écrit un octet et attend l’écho du fils. Chaque série comprend 100 000 échanges. CLOCK\_MONOTONIC encadre la boucle après un signal de départ du fils. Le tableau donne la médiane des moyennes de trois séries, en µs par aller-retour.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.5201\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.7182\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.7617\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Configuration} & \textbf{Deux tubes (µs)} & \textbf{socketpair (µs)} \\ \hline
+PC natif, sans affinité & 25,545 & 25,325 \\ \hline
+ARM1176 émulé & 26,722 & 25,466 \\ \hline
+PC, même CPU logique & 2,008 & 3,293 \\ \hline
+PC, deux CPU logiques & 25,641 & 25,608 \\ \hline
+\end{tabularx}
+\end{center}
+
+PC natif et ARM1176 utilisent le même noyau Linux WSL 2 sur le même ordinateur. Le binaire ARM v6KZ lié statiquement s’exécute via QEMU en mode utilisateur. Les chiffres ARM caractérisent cette émulation.
+
+\answer{3}{Coût observé}
+
+Chaque aller-retour combine la copie de l’octet, les appels système, les réveils et la planification du père et du fils. Sur un seul CPU, les partenaires se succèdent. Sur deux CPU, plusieurs opérations se recouvrent et des réveils inter-CPU peuvent intervenir.
+
+La comparaison native/ARM inclut les effets de traduction et de synchronisation de QEMU. Un seul chronométrage du trajet complet ne permet pas de chiffrer séparément le coût des changements de contexte ni d’extrapoler les temps vers une carte réelle.
+
+Écart ARM par rapport au PC sur ces séries. Tubes +4,6 \%, socketpair +0,6 \%.
+
+\answer{4}{Affinité sur le PC}
+
+taskset -c 0 place les deux processus sur le CPU logique 0. Pour la mesure sur deux CPU, sched\_setaffinity fixe le père sur 0 et le fils sur 1. Dans cet environnement, la mesure sur un seul CPU est plus courte pour les deux mécanismes. Cela est compatible avec l’absence de réveil inter-CPU. L’expérience ne permet pas d’identifier la part de chaque cause.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP2/figure-05.png}
+\caption{Médianes du terminal de mesure. Les douze lignes brutes figurent dans performances.csv.}
+\end{figure}

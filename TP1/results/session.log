@@ -1,0 +1,156 @@
+[H[2J[3J$ uname -a; uname -v; cat /proc/version; free -m
+Linux ayoub-VirtualBox 6.14.0-37-generic #37~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Thu Nov 20 10:25:38 UTC 2 x86_64 x86_64 x86_64 GNU/Linux
+#37~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Thu Nov 20 10:25:38 UTC 2
+Linux version 6.14.0-37-generic (buildd@lcy02-amd64-031) (x86_64-linux-gnu-gcc-13 (Ubuntu 13.3.0-6ubuntu2~24.04) 13.3.0, GNU ld (GNU Binutils for Ubuntu) 2.42) #37~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Thu Nov 20 10:25:38 UTC 2
+               total        used        free      shared  buff/cache   available
+Mem:            3916        1031        1758          23        1379        2884
+Swap:           3219           0        3219
+model name	: 13th Gen Intel(R) Core(TM) i5-13420H
+3
+NAME="Linux Mint"
+VERSION="22.3 (Zena)"
+ID=linuxmint
+$ chmod +x info.sh && ./info.sh
+=== Sun Dec 27 01:18:31 +01 2026 ===
+Machine : ayoub-VirtualBox
+Noyau : 6.14.0-37-generic
+Coeurs logiques : 3
+Memoire libre (Mio) : 1756
+Charge moyenne : 2.37 1.13 0.63
+Processus : 216
+Iteration 1, charge : 2.37
+Iteration 2, charge : 2.18
+Iteration 3, charge : 2.18
+Iteration 4, charge : 2.18
+Iteration 5, charge : 2.18
+[H[2J[3J$ grep "^processor" /proc/cpuinfo | wc -l
+3
+$ ps aux --sort=-%mem | head -6
+USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND
+ayoub       1484 12.8  6.7 4403356 268944 ?      Sl   01:04   1:51 cinnamon --replace
+root         935  2.8  2.9 385916 117668 tty7    Ssl+ 00:58   0:34 /usr/lib/xorg/Xorg 
+ayoub       1787  0.1  2.4 757908 96944 ?        Sl   01:04   0:01 mintUpdate
+ayoub       1898  0.7  1.5 496444 63104 ?        Sl   01:04   0:06 mintreport-tray
+ayoub       1549  0.0  1.5 822580 62776 ?        Sl   01:04   0:00 /usr/libexec/evolut
+$ ps -u "$(id -un)" --no-headers | wc -l
+76
+gcc -Wall -Wextra -O2 -c hello.c -o hello.o
+gcc hello.o -o hello_x86
+gcc -Wall -Wextra -O2 -c blink.c -o blink.o
+gcc blink.o -o blink
+arm-linux-gnueabihf-gcc -march=armv6 -mfpu=vfp -mfloat-abi=hard -marm -Wall -Wextra -O2 hello.c -o hello_arm
+arm-linux-gnueabihf-gcc -march=armv6 -mfpu=vfp -mfloat-abi=hard -marm -Wall -Wextra -O2 blink.c -o blink_arm
+arm-linux-gnueabihf-gcc -march=armv6 -mfpu=vfp -mfloat-abi=hard -marm -Wall -Wextra -O2 -g -O0 bug.c -o bug_arm
+arm-linux-gnueabihf-gcc -march=armv6 -mfpu=vfp -mfloat-abi=hard -marm -Wall -Wextra -O2 -g -O0 bug_fixed.c -o bug_fixed_arm
+[H[2J[3J$ file hello_x86 hello_arm
+hello_x86: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=0033a0da05b25adfd22ae277338fbbac6f258875, for GNU/Linux 3.2.0, not stripped
+hello_arm: ELF 32-bit LSB pie executable, ARM, EABI5 version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-armhf.so.3, BuildID[sha1]=9910899deb2250c31e317f020c4ced8831b29965, for GNU/Linux 3.2.0, not stripped
+$ readelf -A hello_arm | grep Tag_CPU_arch
+  Tag_CPU_arch: v7
+  Tag_CPU_arch_profile: Application
+$ readelf -A hello_default | grep Tag_CPU_arch
+  Tag_CPU_arch: v7
+  Tag_CPU_arch_profile: Application
+$ readelf -A hello_v6.o | grep Tag_CPU_arch
+  Tag_CPU_arch: v6
+$ ./hello_x86
+PID = 3105
+sizeof(long) = 8
+sizeof(void *) = 8
+$ qemu-arm -L /usr/arm-linux-gnueabihf ./hello_arm
+PID = 3106
+sizeof(long) = 4
+sizeof(void *) = 4
+$ qemu-arm -cpu arm1176 -L /usr/arm-linux-gnueabihf ./hello_arm
+qemu: uncaught target signal 4 (Illegal instruction) - core dumped
+/mnt/tp1/session.sh: line 50:  3108 Illegal instruction     (core dumped) qemu-arm -cpu arm1176 -L /usr/arm-linux-gnueabihf "./$f"
+exit 132
+$ qemu-arm -cpu arm1176 -L /usr/arm-linux-gnueabihf ./hello_default
+qemu: uncaught target signal 4 (Illegal instruction) - core dumped
+/mnt/tp1/session.sh: line 50:  3118 Illegal instruction     (core dumped) qemu-arm -cpu arm1176 -L /usr/arm-linux-gnueabihf "./$f"
+exit 132
+[H[2J[3JGDB / QEMU ARM   |   continue, bt, frame 0, print t, info locals
+warning: BFD: warning: system-supplied DSO at 0x40820000 has a corrupt string table index
+0x40810598 in _start () from /usr/arm-linux-gnueabihf/lib/ld-linux-armhf.so.3
+
+Program received signal SIGSEGV, Segmentation fault.
+0x0040053c in somme (t=0x0, n=8) at bug.c:6
+6	        s += t[i];
+#0  0x0040053c in somme (t=0x0, n=8) at bug.c:6
+#1  0x004005a4 in main () at bug.c:13
+#0  0x0040053c in somme (t=0x0, n=8) at bug.c:6
+6	        s += t[i];
+$1 = (const int *) 0x0
+i = 0
+s = 0
+qemu-arm: QEMU: Terminated via GDBstub
+[H[2J[3JGDB / QEMU ARM   |   break somme, next, watch s, continue
+warning: BFD: warning: system-supplied DSO at 0x40820000 has a corrupt string table index
+0x40810598 in _start () from /usr/arm-linux-gnueabihf/lib/ld-linux-armhf.so.3
+Breakpoint 1 at 0x400570: file bug_fixed.c, line 5.
+
+Breakpoint 1, somme (t=0x403190, n=8) at bug_fixed.c:5
+5	    int s = 0;
+6	    for (int i = 0; i < n; ++i)
+Watchpoint 2: s
+
+Watchpoint 2: s
+
+Old value = 0
+New value = 1
+somme (t=0x403190, n=8) at bug_fixed.c:6
+6	    for (int i = 0; i < n; ++i)
+
+Watchpoint 2: s
+
+Old value = 1
+New value = 3
+somme (t=0x403190, n=8) at bug_fixed.c:6
+6	    for (int i = 0; i < n; ++i)
+
+Watchpoint 2: s
+
+Old value = 3
+New value = 6
+somme (t=0x403190, n=8) at bug_fixed.c:6
+6	    for (int i = 0; i < n; ++i)
+
+Watchpoint 2: s
+
+Old value = 6
+New value = 10
+somme (t=0x403190, n=8) at bug_fixed.c:6
+6	    for (int i = 0; i < n; ++i)
+
+Watchpoint 2: s
+
+Old value = 10
+New value = 15
+somme (t=0x403190, n=8) at bug_fixed.c:6
+6	    for (int i = 0; i < n; ++i)
+
+Watchpoint 2: s
+
+Old value = 15
+New value = 21
+somme (t=0x403190, n=8) at bug_fixed.c:6
+6	    for (int i = 0; i < n; ++i)
+
+Watchpoint 2: s
+
+Old value = 21
+New value = 28
+somme (t=0x403190, n=8) at bug_fixed.c:6
+6	    for (int i = 0; i < n; ++i)
+
+Watchpoint 2 deleted because the program has left the block in
+which its expression is valid.
+0x00400660 in main () at bug_fixed.c:17
+17	    printf("somme = %d\n", somme(mesures, n));
+[Inferior 1 (process 3165) exited normally]
+somme = 28
+[H[2J[3JMint x86_64 | CLOCK_MONOTONIC | 200 x 500 ms per test
+$ ./blink led idle.csv   (about 100 s)
+min=500.786 moy=737.554 max=3250.117 gigue=2749.331 derive=47510.804 ms
+$ yes >/dev/null &  # twice
+$ ./blink led load.csv   (about 100 s)

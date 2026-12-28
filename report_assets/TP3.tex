@@ -1,0 +1,224 @@
+\exercise{1}{Course de données}
+
+Quatre threads exécutent chacun un million d’incréments. CLOCK\_MONOTONIC mesure la création des threads, leur travail et leur jonction. Ubuntu WSL 2 sert de PC. QEMU ARM1176 en mode utilisateur sert de cible et est limité à un CPU logique.
+
+\answer{1}{Dix essais par version et par plateforme}
+
+Dans les colonnes \guillemotleft{}~ simple ~\guillemotright{}, la cellule donne la valeur et le temps en ms. Pour mutex et atomique, toutes les valeurs sont égales à 4 000 000. Le tableau indique leurs temps en ms.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.5819\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.4131\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9143\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.7897\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.4685\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9421\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8905\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Essai} & \textbf{PC simple} & \textbf{PC mutex} & \textbf{PC atom.} & \textbf{ARM simple} & \textbf{ARM mutex} & \textbf{ARM atom.} \\ \hline
+1 & 1148221 / 3,47 & 174,66 & 38,57 & 4000000 / 10,74 & 733,46 & 48,08 \\ \hline
+2 & 1156378 / 2,67 & 171,09 & 41,86 & 4000000 / 10,08 & 716,58 & 47,37 \\ \hline
+3 & 1096731 / 3,35 & 169,80 & 51,30 & 4000000 / 11,45 & 723,49 & 56,41 \\ \hline
+4 & 1084675 / 3,03 & 170,73 & 44,17 & 4000000 / 10,82 & 671,82 & 48,51 \\ \hline
+5 & 2064211 / 4,83 & 161,11 & 41,40 & 4000000 / 10,26 & 686,43 & 47,63 \\ \hline
+6 & 1052307 / 2,46 & 163,64 & 35,86 & 4000000 / 10,49 & 687,23 & 49,15 \\ \hline
+7 & 1150726 / 2,67 & 167,87 & 41,99 & 4000000 / 9,81 & 707,88 & 50,86 \\ \hline
+8 & 1000314 / 2,34 & 167,35 & 38,26 & 4000000 / 10,06 & 702,23 & 48,27 \\ \hline
+9 & 1084953 / 3,29 & 156,72 & 37,50 & 4000000 / 10,02 & 702,29 & 48,02 \\ \hline
+10 & 1131460 / 2,83 & 165,88 & 41,39 & 3000000 / 10,03 & 696,39 & 47,78 \\ \hline
+\end{tabularx}
+\end{center}
+
+\answer{2}{Origine des incréments perdus}
+
+Un incrément ordinaire lit, ajoute puis écrit. Deux threads peuvent lire la même valeur avant d’écrire le même résultat. Une mise à jour est alors perdue. En C, la course de données est un comportement indéfini. volatile maintient les accès mémoire dans ce programme, sans rendre l’incrément atomique ni synchroniser les threads.
+
+\answer{3}{Coût des protections}
+
+PC, médianes mutex et atomique de 167,608 et 41,391 ms. ARM1176 sur un CPU, 702,263 et 48,177 ms. Une opération atomique évite le couple verrouillage/déverrouillage. Un mutex peut déclencher une attente noyau en cas de contention.
+
+Sur un CPU, la préemption permet encore de perdre des incréments. Le rapport mutex/atomique atteint 14,6 sous QEMU, contre 4,0 sur le PC. Le changement d’architecture, la traduction et l’ordonnancement empêchent d’attribuer cet écart au seul nombre de CPU.
+
+\exercise{2}{Producteurs et consommateurs}
+
+\answer{1}{Prédicats et fermeture du tampon}
+
+Le tampon circulaire a une capacité N, un indice d’entrée, un indice de sortie, un nombre d’éléments et un drapeau de fin. Le mutex protège cet état. Les deux producteurs déposent 1 à 50 000 chacun. Les deux consommateurs additionnent les éléments retirés.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.7020\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.2672\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.0309\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Action} & \textbf{Attente sous mutex} & \textbf{Après changement} \\ \hline
+Déposer & count == N & Signaler pas\_vide \\ \hline
+Retirer & count == 0 et production active & Signaler pas\_plein \\ \hline
+Terminer & Joindre les deux producteurs & fin = 1, réveiller tous les lecteurs \\ \hline
+\end{tabularx}
+\end{center}
+
+pthread\_cond\_wait libère le mutex pendant l’attente et le reprend avant de retourner. Le prédicat est testé dans un while. Quand la production est finie, les consommateurs vident le tampon puis s’arrêtent. Les 20 exécutions avec N = 8 donnent 100 000 éléments et la somme 2 500 050 000.
+
+\answer{2}{Conséquence du remplacement de while par if}
+
+Un autre consommateur peut retirer le dernier élément avant qu’un thread réveillé reprenne le verrou. Un réveil spontané peut aussi laisser le prédicat faux. Sans le nouveau test, la variante étudiée peut quitter la consommation alors que la production continue. L’essai relève 1 réveil sur tampon vide en cours de production. La somme reste correcte, car l’autre consommateur termine le travail.
+
+\answer{3}{Une condition commune et un signal unique}
+
+Avec N = 1, deux classes de threads peuvent attendre la même condition. Par exemple, un consommateur réveille un autre consommateur après avoir vidé le tampon. Celui-ci se rendort, alors qu’un producteur pourrait remplir le tampon. Les threads capables de progresser peuvent rester endormis. La variante a atteint le délai de 5 s. Le relevé des canaux d’attente montre des attentes futex.
+
+Le broadcast réveille les deux classes et chaque thread revérifie son prédicat. Trois essais corrects à N = 1, médiane 1 598,265 ms contre 2 416,897 ms avec deux conditions ciblées. Broadcast est plus rapide dans cette série malgré ses réveils supplémentaires possibles. Le signal unique bloqué ne fournit aucun temps d’exécution complet.
+
+\answer{4}{Mesure du débit}
+
+Les trois répétitions par capacité utilisent deux conditions. Le débit est mesuré en éléments par seconde.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.4397\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8567\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8805\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8924\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8924\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.0385\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Capacité N} & \textbf{1} & \textbf{2} & \textbf{8} & \textbf{64} & \textbf{1 024} \\ \hline
+Débit médian & 41 375 & 61 926 & 74 520 & 166 887 & 1 948 948 \\ \hline
+\end{tabularx}
+\end{center}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP3/chart-1.pdf}
+\caption{Débit du tampon borné selon sa capacité.}
+\end{figure}
+
+Le débit passe de 41 375 à 1 948 948 éléments/s. Un tampon plus grand permet de travailler par lots avec moins d’attentes sur tampon plein ou vide. Aucun plateau n’apparaît dans les capacités testées.
+
+\exercise{3}{Mutex et verrou lecteur-écrivain}
+
+\answer{1}{Tableau partagé, quatre threads}
+
+Chaque thread accède 200 000 fois à une table partagée de 1 024 cases. Il utilise les mêmes graines pour les deux mécanismes. Le total final de la table concorde avec le nombre d’écritures pour chaque essai. Le tableau donne les médianes de cinq durées, en ms.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.8924\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9519\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.1105\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9023\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.1430\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Lectures} & \textbf{PC mutex} & \textbf{PC lecteur-écr.} & \textbf{Mono mutex} & \textbf{Mono lecteur-écr.} \\ \hline
+90 \% & 42,009 & 200,933 & 10,944 & 14,217 \\ \hline
+50 \% & 49,250 & 105,527 & 12,303 & 22,337 \\ \hline
+10 \% & 44,172 & 72,521 & 11,423 & 20,400 \\ \hline
+\end{tabularx}
+\end{center}
+
+\answer{2}{Conditions favorables et surcoûts}
+
+Le mutex est plus rapide ici pour les trois proportions de lecture. Les accès à la table sont très courts. Avec le verrou lecteur-écrivain, les lecteurs coexistent, mais la tenue des compteurs, les écritures exclusives et les réveils coûtent du temps. Une forte proportion de lectures et une section suffisamment longue peuvent amortir ce surcoût sur plusieurs CPU.
+
+Sur un seul CPU, aucun lecteur ne s’exécute en parallèle avec un autre. Le verrou lecteur-écrivain ne peut alors gagner par concurrence des lectures. La différence résiduelle dépend des implémentations de verrous et de l’ordonnanceur.
+
+\exercise{4}{Barrière et passage à l’échelle}
+
+La diffusion effectue 200 itérations. La somme vaut 849,379504 pour tous les essais. Pour N = 65 536, l’empreinte bit à bit acdbc7e6e2800e5c reste identique sur le PC et sous QEMU, avec une ou deux barrières.
+
+\answer{1--2}{Temps médian, accélération et efficacité}
+
+\subsubsection*{PC natif, plusieurs CPU disponibles}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.0213\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.0609\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.0113\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.1006\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8059\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Threads} & \textbf{Temps (ms)} & \textbf{S = T(1)/T(p)} & \textbf{E = S/p} & \textbf{f effectif} \\ \hline
+1 & 9,330 & 1,000 & 100,0 \% & --- \\ \hline
+2 & 9,136 & 1,021 & 51,1 \% & 0,958 \\ \hline
+4 & 13,010 & 0,717 & 17,9 \% & 1,526 \\ \hline
+8 & 16,368 & 0,570 & 7,1 \% & 1,862 \\ \hline
+\end{tabularx}
+\end{center}
+
+\subsubsection*{ARM1176 QEMU, affinité limitée à un CPU}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.0213\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.0609\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.0113\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.1006\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8059\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Threads} & \textbf{Temps (ms)} & \textbf{S = T(1)/T(p)} & \textbf{E = S/p} & \textbf{f effectif} \\ \hline
+1 & 304,831 & 1,000 & 100,0 \% & --- \\ \hline
+2 & 296,927 & 1,027 & 51,3 \% & 0,948 \\ \hline
+4 & 309,323 & 0,985 & 24,6 \% & 1,020 \\ \hline
+8 & 306,040 & 0,996 & 12,5 \% & 1,005 \\ \hline
+\end{tabularx}
+\end{center}
+
+Chaque cas standard comprend trois exécutions. Le modèle Amdahl donne S(p) = 1 / [f + (1 \ensuremath{-} f)/p], d’où f = (1/S \ensuremath{-} 1/p)/(1 \ensuremath{-} 1/p). La valeur calculée est un indice effectif. Les coûts de création, les barrières et les variations de mémoire et de planification dépendent de p.
+
+À partir de p = 4 sur le PC, f vaut 1,526. Ce modèle prédit S(8) = 0,685, contre 0,570 observé. Une valeur effective hors de [0, 1] indique que le modèle simple décrit mal le cas.
+
+\answer{3}{Effet d’un seul CPU disponible}
+
+Avec l’affinité à un CPU, ajouter des threads n’ajoute pas de capacité de calcul. Les barrières et la gestion de plusieurs threads entraînent des mises en attente, des réveils et des changements de contexte. La traduction QEMU et le noyau de la VM influencent aussi les temps. La colonne f pour ce cas illustre l’écart au modèle à p processeurs physiques.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP3/chart-2.pdf}
+\caption{Accélération selon le nombre de threads.}
+\end{figure}
+
+\answer{4}{Une barrière par itération suffit}
+
+Le premier rendez-vous garantit que toutes les écritures dans dst sont terminées avant la prochaine lecture. Chaque thread échange ses pointeurs src et dst locaux. Il peut ensuite reprendre, car les autres utilisent chacun leur propre paire de pointeurs et n’ont plus accès aux données de l’itération précédente en écriture.
+
+Une seconde synchronisation pourrait être utile avec un échange de pointeurs partagés effectué après le premier rendez-vous. Ici, les sommes et les empreintes des variantes à une et deux barrières concordent pour chaque nombre de threads.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.9419\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.0213\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.0609\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.1006\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8753\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Threads} & \textbf{PC 1 barr.} & \textbf{PC 2 barr.} & \textbf{ARM 1 barr.} & \textbf{ARM 2 barr.} \\ \hline
+1 & 9,330 & 8,575 & 304,831 & 293,422 \\ \hline
+2 & 9,136 & 9,767 & 296,927 & 300,328 \\ \hline
+4 & 13,010 & 14,364 & 309,323 & 303,447 \\ \hline
+8 & 16,368 & 30,775 & 306,040 & 311,506 \\ \hline
+\end{tabularx}
+\end{center}
+
+Temps médians en ms. La variante ARM à deux barrières utilise deux mesures par cas. Les autres utilisent trois mesures.
+
+\answer{5}{Agrandir le tableau à 2\textsuperscript{22} cases}
+
+À huit threads, le speedup PC est 0,570 pour le petit tableau et 3,452 pour le grand en contrôle alterné. La première série de grande taille donnait 7,891, avec un temps à un thread très dispersé. Le contrôle alterne les configurations sur cinq tours après échauffement.
+
+Le grand tableau amortit les barrières sur davantage de calcul, selon l’intuition de Gustafson. Le placement et la bande passante comptent aussi. Les deux séries donnent la même empreinte 42a2aa4317000e5c. Il s’agit de deux tailles fixes, sans mesure à temps constant.
+
+\tpappendix{Captures d’exécution}
+
+A à C montrent les journaux d’essai dans un terminal. D montre une vérification exécutée en direct. Les journaux et les CSV complets figurent dans l’archive.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP3/figure-01.png}
+\caption{A  /  Valeurs extrêmes et temps médians des six séries}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP3/figure-02.png}
+\caption{B  /  Contrôle des sommes, variantes fautives et débits}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP3/figure-03.png}
+\caption{C  /  Comparaison mutex et verrou lecteur-écrivain}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP3/figure-04.png}
+\caption{D  /  Exécution directe, une puis deux barrières, quatre threads}
+\end{figure}

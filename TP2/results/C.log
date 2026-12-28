@@ -1,0 +1,28 @@
+$ ./signaux int   # trois Ctrl-C via un pseudo-terminal
+pret PID=969
+^CInterruption n°1
+^CInterruption n°2
+^CInterruption n°3
+$ ./signaux tic
+tic 1
+tic 2
+tic 3
+tic 4
+tic 5
+tic 6
+tic 7
+tic 8
+tic 9
+tic 10
+$ ./signaux chld &
+5 fils recoltes; waitpid = -1, ECHILD; pere PID=975
+$ ps -o pid,ppid,stat,cmd --ppid 975
+    PID    PPID STAT CMD
+$ ./signaux stop &
+sigaction(SIGSTOP): Invalid argument
+$ kill -STOP 1086
+    PID STAT COMMAND
+   1086 T+   signaux
+$ kill -CONT 1086
+    PID STAT COMMAND
+   1086 R+   signaux

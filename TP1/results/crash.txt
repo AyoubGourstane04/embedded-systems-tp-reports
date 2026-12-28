@@ -1,0 +1,14 @@
+warning: BFD: warning: system-supplied DSO at 0x40820000 has a corrupt string table index
+0x40810598 in _start () from /usr/arm-linux-gnueabihf/lib/ld-linux-armhf.so.3
+
+Program received signal SIGSEGV, Segmentation fault.
+0x0040053c in somme (t=0x0, n=8) at bug.c:6
+6	        s += t[i];
+#0  0x0040053c in somme (t=0x0, n=8) at bug.c:6
+#1  0x004005a4 in main () at bug.c:13
+#0  0x0040053c in somme (t=0x0, n=8) at bug.c:6
+6	        s += t[i];
+$1 = (const int *) 0x0
+i = 0
+s = 0
+qemu-arm: QEMU: Terminated via GDBstub

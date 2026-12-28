@@ -1,0 +1,124 @@
+\exercise{1}{Environnement et scripts shell}
+
+La machine virtuelle Linux Mint sert de poste Linux. QEMU en mode utilisateur exécute les binaires ARM avec le noyau de la VM. Les informations de /proc décrivent donc le système invité.
+
+\answer{1}{Identification de la machine}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.6447\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.3553\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Information} & \textbf{Commande} \\ \hline
+Processeur et architecture & grep -m1 "model name" /proc/cpuinfo ; uname -m \\ \hline
+Processeurs logiques & grep -c '\textasciicircum{}processor' /proc/cpuinfo \\ \hline
+Mémoire totale & free -m   (ligne Mem, colonne total) \\ \hline
+Version du noyau & uname -r ; cat /proc/version \\ \hline
+Préemption & uname -v   (rechercher PREEMPT et PREEMPT\_RT) \\ \hline
+\end{tabularx}
+\end{center}
+
+Mesures sous Mint. 13th Gen Intel(R) Core(TM) i5-13420H, x86\_64, 3 processeur(s) logique(s) et 3916 Mio. Noyau 6.14.0-37-generic. uname -v affiche PREEMPT\_DYNAMIC.
+
+\answer{2}{État du système et cinq relevés de charge}
+
+\VerbatimInput{report_assets/TP1/code-01.txt}
+
+Relevé du script \textbullet{} 1756 Mio libres et 216 processus.
+
+\answer{3}{Comptages et classement par mémoire}
+
+\VerbatimInput{report_assets/TP1/code-02.txt}
+
+La sortie de ps aux contient l’en-tête et cinq processus. Le dernier comptage exclut l’en-tête. Le premier comptage donne 3 cœurs et le dernier donne 76 processus pour ayoub.
+
+\answer{4}{Sections du manuel}
+
+La section 2 décrit les appels système, dont nanosleep. La section 3 documente les fonctions de bibliothèque, dont printf. La syntaxe man SECTION NOM permet de préciser la section.
+
+\VerbatimInput{report_assets/TP1/code-03.txt}
+
+\exercise{2}{Compilation croisée et déploiement}
+
+\answer{1}{Programme de comparaison}
+
+\VerbatimInput{report_assets/TP1/code-04.txt}
+
+\answer{2--3}{Taille des types et compatibilité ARM}
+
+Le PID identifie chaque processus. Avec les ABI Linux usuelles, long et void * occupent chacun 8 octets en x86-64 (LP64) et 4 octets en ARM 32 bits (ILP32). Ces tailles sont confirmées dans les deux exécutions.
+
+\VerbatimInput{report_assets/TP1/code-05.txt}
+
+readelf indique v7 avec ARCHFLAGS et v7 par défaut. L’objet avant édition de liens indique v6. Les deux versions produisent SIGILL avec le modèle ARM1176. Le code de démarrage et la libc du sysroot peuvent aussi imposer ARMv7.
+
+\answer{4}{Makefile}
+
+\VerbatimInput{report_assets/TP1/code-06.txt}
+
+La cible deploy prévoit un transfert SCP sur carte. QEMU ouvre le binaire local. La liaison statique avec le sysroot armhf d’Alpine donne un ELF v6KZ. Avec QEMU ARM1176, hello affiche 4 octets pour chaque type.
+
+\exercise{3}{Diagnostic avec GDB}
+
+\answer{1}{Connexion au programme ARM}
+
+Les options -g -O0 conservent les symboles et facilitent le suivi ligne par ligne. Le serveur de débogage de QEMU remplace gdbserver sur la carte. Le client se connecte au port 2345 via l’interface de boucle locale.
+
+\VerbatimInput{report_assets/TP1/code-07.txt}
+
+\answer{2}{Origine du défaut de segmentation}
+
+La commande bt remonte de somme à main. Dans frame 0, print t donne 0x0. Le premier accès à t[i] déréférence le pointeur nul transmis par main, ce qui provoque SIGSEGV.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP1/figure-01.png}
+\caption{Capture de la session GDB dans Mint. Le pointeur t vaut 0x0.}
+\end{figure}
+
+\answer{3}{Correction et vérification de la somme}
+
+\VerbatimInput{report_assets/TP1/code-08.txt}
+
+Avec le binaire corrigé, break somme puis continue arrête le programme à l’entrée de la fonction. Après next, watch s surveille les modifications. La première addition de 0 ne change pas s. Les valeurs suivantes sont 1, 3, 6, 10, 15, 21 et 28.
+
+Pour huit valeurs de 0 à 7, la somme vaut 8 \texttimes{} 7 / 2 = 28. La session GDB sous QEMU confirme s = 28 et le programme affiche somme = 28.
+
+\exercise{4}{Période, gigue et dérive}
+
+\answer{1}{Mesure avec CLOCK\_MONOTONIC}
+
+\VerbatimInput{report_assets/TP1/code-09.txt}
+
+\answer{2}{Deux essais de 200 demi-périodes de 500 ms}
+
+Binaire ARMv6 sous QEMU ARM1176, avec Ubuntu dans WSL 2 comme hôte Linux. LED simulée par fichier. Le second essai utilise deux processus yes. Durées en millisecondes.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.3307\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9222\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9572\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9339\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9339\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9222\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Condition} & \textbf{Min.} & \textbf{Moy.} & \textbf{Max.} & \textbf{Gigue} & \textbf{Dérive} \\ \hline
+Au repos & 500,193 & 500,659 & 506,931 & 6,738 & 131,796 \\ \hline
+En charge & 500,204 & 500,584 & 506,620 & 6,416 & 116,829 \\ \hline
+\end{tabularx}
+\end{center}
+
+La gigue est le maximum moins le minimum. La dérive correspond au temps écoulé diminué de 100 000 ms.
+
+Sur ces deux essais, la gigue diminue en charge, de 6,738 à 6,416 ms.
+
+\answer{3}{Origine et correction de la dérive}
+
+À chaque attente relative s’ajoutent les écritures, les appels système et le délai de réordonnancement. Ces retards s’accumulent. Avec clock\_nanosleep et TIMER\_ABSTIME, on vise à chaque cycle l’échéance initiale augmentée de k \texttimes{} 500 ms. Le retard d’un cycle ne décale plus les échéances suivantes.
+
+\answer{4}{Limites temporelles}
+
+Sous QEMU, le réveil dépend de l’ordonnanceur Linux invité et de l’hyperviseur. Les blocages observés dans VirtualBox ont motivé le passage à WSL 2. Ces essais ne permettent pas de garantir une borne de pire cas.
+
+\answer{5}{Essai facultatif sur GPIO17}
+
+La mesure utilise une LED simulée par fichier. L’essai GPIO17 requiert une carte physique.

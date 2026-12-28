@@ -1,0 +1,72 @@
+Noyau: Linux 6.18.33.2-microsoft-standard-WSL2
+CPU de mesure: 4; 6000 reveils a 10 ms par essai
+sched_rt_period_us=1000000
+sched_rt_runtime_us=950000
+=== other_idle ===
+    PID PSR CLS RTPRIO PRI  NI COMMAND
+    428   4  TS      -  19   0 latence
+pid 428's current scheduling policy: SCHED_OTHER
+pid 428's current scheduling priority: 0
+pid 428's current runtime parameter: 2800000
+pid=428 policy=other prio=0 mlock=ok cpu=4 N=6000 periode_us=10000
+min_us=67.398 moy_us=199.611 max_us=13407.248
+  <50             0
+  50-<100       145
+  100-<200     4094
+  200-<500     1560
+  500-<1000     182
+  >=1000         19
+=== other_load ===
+    PID PSR CLS RTPRIO PRI  NI COMMAND
+    448   4  TS      -  19   0 latence
+pid 448's current scheduling policy: SCHED_OTHER
+pid 448's current scheduling priority: 0
+pid 448's current runtime parameter: 2800000
+pid=448 policy=other prio=0 mlock=ok cpu=4 N=6000 periode_us=10000
+min_us=52.675 moy_us=66.779 max_us=9314.302
+  <50             0
+  50-<100      5954
+  100-<200       13
+  200-<500        9
+  500-<1000      11
+  >=1000         13
+=== fifo_idle ===
+    PID PSR CLS RTPRIO PRI  NI COMMAND
+    603   4  FF     80 120   - latence
+pid 603's current scheduling policy: SCHED_FIFO
+pid 603's current scheduling priority: 80
+pid=603 policy=fifo prio=80 mlock=ok cpu=4 N=6000 periode_us=10000
+min_us=16.082 moy_us=138.796 max_us=1713.365
+  <50           266
+  50-<100      2462
+  100-<200     2430
+  200-<500      694
+  500-<1000     134
+  >=1000         14
+=== fifo_load ===
+    PID PSR CLS RTPRIO PRI  NI COMMAND
+    817   4  FF     80 120   - latence
+pid 817's current scheduling policy: SCHED_FIFO
+pid 817's current scheduling priority: 80
+pid=817 policy=fifo prio=80 mlock=ok cpu=4 N=6000 periode_us=10000
+min_us=2.797 moy_us=14.487 max_us=1481.074
+  <50          5881
+  50-<100        24
+  100-<200       14
+  200-<500       52
+  500-<1000      26
+  >=1000          3
+=== fifo_load_nolock ===
+    PID PSR CLS RTPRIO PRI  NI COMMAND
+   1089   4  FF     80 120   - latence
+pid 1089's current scheduling policy: SCHED_FIFO
+pid 1089's current scheduling priority: 80
+pid=1089 policy=fifo prio=80 mlock=off cpu=4 N=6000 periode_us=10000
+min_us=2.767 moy_us=11.947 max_us=1347.724
+  <50          5888
+  50-<100        54
+  100-<200       16
+  200-<500       21
+  500-<1000      19
+  >=1000          2
+AB termine

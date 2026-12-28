@@ -1,0 +1,13 @@
+Get:1 http://archive.ubuntu.com/ubuntu resolute/main amd64 libgcc-15-dev-armhf-cross all 15.2.0-16ubuntu1cross1 [892 kB]
+Fetched 892 kB in 2s (421 kB/s)
+  Tag_CPU_arch: v6KZ
+qemu-arm version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3)
+A | 4 threads x 1 000 000 increments | 10 essais par mode
+PC natif; QEMU ARM1176 epingle au CPU logique 0
+Plateforme  Variante       Obtenu min..max       Temps median (ms)
+pc          simple       1000314 .. 2064211        2.931
+pc          mutex        4000000 .. 4000000      167.608
+pc          atomic       4000000 .. 4000000       41.391
+arm1176     simple       3000000 .. 4000000       10.173
+arm1176     mutex        4000000 .. 4000000      702.263
+arm1176     atomic       4000000 .. 4000000       48.177

@@ -1,0 +1,23 @@
+$ file hello_x86 hello_arm
+hello_x86: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]=0033a0da05b25adfd22ae277338fbbac6f258875, for GNU/Linux 3.2.0, not stripped
+hello_arm: ELF 32-bit LSB pie executable, ARM, EABI5 version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux-armhf.so.3, BuildID[sha1]=9910899deb2250c31e317f020c4ced8831b29965, for GNU/Linux 3.2.0, not stripped
+$ readelf -A hello_arm | grep Tag_CPU_arch
+  Tag_CPU_arch: v7
+  Tag_CPU_arch_profile: Application
+$ readelf -A hello_default | grep Tag_CPU_arch
+  Tag_CPU_arch: v7
+  Tag_CPU_arch_profile: Application
+$ readelf -A hello_v6.o | grep Tag_CPU_arch
+  Tag_CPU_arch: v6
+$ ./hello_x86
+PID = 3105
+sizeof(long) = 8
+sizeof(void *) = 8
+$ qemu-arm -L /usr/arm-linux-gnueabihf ./hello_arm
+PID = 3106
+sizeof(long) = 4
+sizeof(void *) = 4
+$ qemu-arm -cpu arm1176 -L /usr/arm-linux-gnueabihf ./hello_arm
+exit 132
+$ qemu-arm -cpu arm1176 -L /usr/arm-linux-gnueabihf ./hello_default
+exit 132

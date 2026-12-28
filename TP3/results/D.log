@@ -1,0 +1,26 @@
+  Tag_CPU_arch: v6KZ
+qemu-arm version 10.2.1 (Debian 1:10.2.1+ds-1ubuntu3)
+D | 200 iterations | ARM1176 limite au CPU logique 0
+Plateforme    N          p  Barrieres     mediane_ms
+pc              65536    1         1          9.330
+pc              65536    2         1          9.136
+pc              65536    4         1         13.010
+pc              65536    8         1         16.368
+arm1176         65536    1         1        304.831
+arm1176         65536    2         1        296.927
+arm1176         65536    4         1        309.323
+arm1176         65536    8         1        306.040
+pc              65536    1         2          8.575
+pc              65536    2         2          9.767
+pc              65536    4         2         14.364
+pc              65536    8         2         30.775
+arm1176         65536    1         2        293.422
+arm1176         65536    2         2        300.328
+arm1176         65536    4         2        303.447
+arm1176         65536    8         2        311.506
+pc            4194304    1         1       2725.796
+pc            4194304    2         1        634.618
+pc            4194304    4         1        393.268
+pc            4194304    8         1        345.445
+N=65536: somme=849.379504; empreinte=acdbc7e6e2800e5c
+N=4194304: somme=849.379504; empreinte=42a2aa4317000e5c

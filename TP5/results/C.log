@@ -1,0 +1,53 @@
+=== CPU 4: producteur FIFO 70, consommateur FIFO 60 ===
+=== shm_repos_1 ===
+consommateur mode=shm fifo=60 recus=5000 perdus=0 delai_expire=0 min_us=1.809 moy_us=13.595 max_us=207.999 gigue_us=206.190
+pret: anneau initialise
+producteur mode=shm emplacements=5000 fifo=70 perdus=0 envoyes=5000
+=== pipe_repos_1 ===
+consommateur mode=pipe fifo=60 recus=5000 perdus=0 delai_expire=0 min_us=1.823 moy_us=13.984 max_us=149.816 gigue_us=147.993
+pret: fifo cree
+producteur mode=pipe emplacements=5000 fifo=70 perdus=0 envoyes=5000
+=== shm_charge_1 ===
+consommateur mode=shm fifo=60 recus=5000 perdus=0 delai_expire=0 min_us=1.553 moy_us=5.709 max_us=243.768 gigue_us=242.215
+pret: anneau initialise
+producteur mode=shm emplacements=5000 fifo=70 perdus=0 envoyes=5000
+=== pipe_charge_1 ===
+consommateur mode=pipe fifo=60 recus=5000 perdus=0 delai_expire=0 min_us=1.514 moy_us=4.354 max_us=152.050 gigue_us=150.536
+pret: fifo cree
+producteur mode=pipe emplacements=5000 fifo=70 perdus=0 envoyes=5000
+=== shm_repos_2 ===
+consommateur mode=shm fifo=60 recus=5000 perdus=0 delai_expire=0 min_us=1.737 moy_us=13.012 max_us=196.118 gigue_us=194.381
+pret: anneau initialise
+producteur mode=shm emplacements=5000 fifo=70 perdus=0 envoyes=5000
+=== pipe_repos_2 ===
+consommateur mode=pipe fifo=60 recus=5000 perdus=0 delai_expire=0 min_us=1.825 moy_us=14.584 max_us=194.176 gigue_us=192.351
+pret: fifo cree
+producteur mode=pipe emplacements=5000 fifo=70 perdus=0 envoyes=5000
+=== shm_charge_2 ===
+consommateur mode=shm fifo=60 recus=5000 perdus=0 delai_expire=0 min_us=1.576 moy_us=5.545 max_us=643.241 gigue_us=641.665
+pret: anneau initialise
+producteur mode=shm emplacements=5000 fifo=70 perdus=0 envoyes=5000
+=== pipe_charge_2 ===
+consommateur mode=pipe fifo=60 recus=5000 perdus=0 delai_expire=0 min_us=1.503 moy_us=4.719 max_us=588.767 gigue_us=587.264
+pret: fifo cree
+producteur mode=pipe emplacements=5000 fifo=70 perdus=0 envoyes=5000
+=== shm_repos_3 ===
+consommateur mode=shm fifo=60 recus=5000 perdus=0 delai_expire=0 min_us=1.721 moy_us=12.629 max_us=132.189 gigue_us=130.468
+pret: anneau initialise
+producteur mode=shm emplacements=5000 fifo=70 perdus=0 envoyes=5000
+=== pipe_repos_3 ===
+consommateur mode=pipe fifo=60 recus=5000 perdus=0 delai_expire=0 min_us=1.797 moy_us=18.147 max_us=652.126 gigue_us=650.329
+pret: fifo cree
+producteur mode=pipe emplacements=5000 fifo=70 perdus=0 envoyes=5000
+=== shm_charge_3 ===
+consommateur mode=shm fifo=60 recus=5000 perdus=0 delai_expire=0 min_us=1.529 moy_us=4.303 max_us=643.302 gigue_us=641.773
+pret: anneau initialise
+producteur mode=shm emplacements=5000 fifo=70 perdus=0 envoyes=5000
+=== pipe_charge_3 ===
+consommateur mode=pipe fifo=60 recus=5000 perdus=0 delai_expire=0 min_us=1.498 moy_us=2.748 max_us=38.528 gigue_us=37.030
+pret: fifo cree
+producteur mode=pipe emplacements=5000 fifo=70 perdus=0 envoyes=5000
+=== Recuperation suite a la mort du detenteur ===
+pthread_mutex_lock -> 130 (Owner died), etat partiel=-1
+Etat repare=0, verrou reutilisable.
+C termine

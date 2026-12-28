@@ -1,0 +1,6 @@
+D5 | N=2^22, PC natif | 1 echauffement par cas, puis 5 tours alternes
+Threads   Mediane (ms)   Min (ms)   Max (ms)
+      1       1365.334    737.326   3097.285
+      2        543.145    505.734   1223.088
+      4        437.511    380.502    988.558
+      8        395.518    327.907    481.103

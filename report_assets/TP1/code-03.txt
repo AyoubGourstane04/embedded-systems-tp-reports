@@ -1,0 +1,2 @@
+man 2 nanosleep       # appel système
+man 3 printf          # fonction C

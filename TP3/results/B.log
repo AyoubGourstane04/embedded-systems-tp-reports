@@ -1,0 +1,12 @@
+B | 2 producteurs, 2 consommateurs | 100 000 elements
+N=8: 20/20 resultats corrects; somme = 2 500 050 000
+N=1 | variantes incorrectes avec delai de garde
+if: code_0 | N=1 mode=if elements=100000 somme=2500050000 attendu=2500050000 reveils_invalides=1 temps_ms=2513.066270 debit=39792.027 resultat=OK
+signal: delai 5 s; attentes: futex_do_wait,futex_do_wait,futex_do_wait,futex_do_wait,futex_do_wait
+N        Temps median (ms)   Debit median (elements/s)
+   1           2416.897              41375
+   2           1614.840              61926
+   8           1341.927              74520
+  64            599.210             166887
+1024             51.310            1948948
+N=1, broadcast: 3/3 corrects; mediane 1598.265 ms

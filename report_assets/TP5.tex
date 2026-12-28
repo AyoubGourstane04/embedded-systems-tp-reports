@@ -1,0 +1,205 @@
+\exercise{1}{Défauts de page et mémoire verrouillée}
+
+Les essais sont exécutés sous Ubuntu 26.04.1 dans WSL 2, noyau 6.18.33.2. Le tampon de 32 Mio est alloué avec malloc. Chaque parcours incrémente un octet par page. La page de l’invité mesure 4 096 octets. getrusage compte les fautes et CLOCK\_MONOTONIC mesure chaque phase.
+
+\answer{1}{Temps et fautes par phase}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.9419\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.7946\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.7932\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.7833\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.6869\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{mlockall} & \textbf{Phase} & \textbf{Temps (ms)} & \textbf{Mineures} & \textbf{Majeures} \\ \hline
+Inactif & Préparation / verrouillage & 0,000 & 2 & 0 \\ \hline
+Inactif & Allocation & 0,005 & 1 & 0 \\ \hline
+Inactif & Premier parcours & 32,324 & 16 382 & 0 \\ \hline
+Inactif & Second parcours & 0,153 & 0 & 0 \\ \hline
+Actif & Préparation / verrouillage & 0,108 & 50 & 0 \\ \hline
+Actif & Allocation & 10,713 & 8 193 & 0 \\ \hline
+Actif & Premier parcours & 0,132 & 0 & 0 \\ \hline
+Actif & Second parcours & 0,127 & 0 & 0 \\ \hline
+\end{tabularx}
+\end{center}
+
+Trois exécutions indépendantes par variante. Le tableau donne les médianes. De petites fautes apparaissent aussi dans l’instrumentation initiale.
+
+\answer{2}{Pourquoi presque deux fautes par page ?}
+
+Sans verrouillage, le premier parcours compte 16 382 fautes mineures pour environ 8 192 pages touchées. Le code lit chaque octet avant de l’incrémenter. Cela correspond à une lecture qui peut mapper la page zéro, puis une écriture qui crée une page privée par copie sur écriture. Une page déjà préparée par l’allocateur peut expliquer l’écart aux 16 384 fautes théoriques de ce scénario.
+
+\answer{3}{Déplacement du coût}
+
+Avec MCL\_CURRENT | MCL\_FUTURE, la phase d’allocation compte environ 8 193 fautes mineures et chaque parcours en compte zéro. Le coût est payé à la préparation au lieu du premier traitement périodique. Aucun de ces défauts n’a demandé une lecture disque.
+
+\answer{4}{Premier appel récursif}
+
+prefault\_pile touche chaque page d’un tableau local volatile de 64 Kio. La fonction de test crée douze cadres d’environ 4 Kio. Chaque variante part d’un nouveau processus. On chronomètre la préparation et le premier appel avec le verrouillage mémoire désactivé pour isoler l’effet du préchargement.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.9677\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.3643\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9360\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.7320\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Préchargée} & \textbf{Phase} & \textbf{Temps (ms)} & \textbf{Fautes mineures} \\ \hline
+Non & Préparation de la pile & 0,000389 & 2 \\ \hline
+Non & Premier appel récursif & 0,012965 & 11 \\ \hline
+Oui & Préparation de la pile & 0,050690 & 17 \\ \hline
+Oui & Premier appel récursif & 0,001181 & 0 \\ \hline
+\end{tabularx}
+\end{center}
+
+Le préchargement déplace les fautes vers la préparation. Le premier appel passe de 11 fautes mineures à zéro. Il faut préparer assez de pile pour la profondeur et les cadres utilisés pendant le traitement. Un appel plus profond peut atteindre d’autres pages.
+
+\answer{5}{Limites du verrouillage}
+
+Le plafond mesuré dans WSL est de 67 108 864 octets, soit 64 Mio, pour les limites souple et dure. ulimit -l exprime cette limite en Kio. Le tampon de 32 Mio prend déjà la moitié de ce budget avant les pages du programme, de la pile et des bibliothèques.
+
+La carte citée dans l’énoncé dispose de 512 Mo nominaux. Son budget verrouillable dépend de RLIMIT\_MEMLOCK, des privilèges et de la RAM réellement disponible. Verrouiller trop de mémoire peut faire échouer mlockall, malloc ou la croissance de la pile, et réduit la mémoire récupérable pour les autres processus.
+
+\subsubsection*{Référence}
+
+\noindent\href{https://www.man7.org/linux/man-pages/man2/mlockall.2.html}{\underline{Linux man-pages --- mlockall et RLIMIT\_MEMLOCK}}
+
+\exercise{2}{Inversion de priorité}
+
+\answer{1--3}{Comparaison des protocoles sur un CPU}
+
+B, M et H sont des threads FIFO de priorités 10, 20 et 30. B détient le mutex pendant 500 ms de calcul CPU. H est libérée à 100 ms. M est libérée à 200 ms et demande 2 000 ms de calcul. La barre de B indique la possession du mutex. Les barres montrent des intervalles d’événements, sans prétendre tracer chaque décision du noyau.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP5/chart-1.pdf}
+\caption{Chronogramme sur un CPU logique.}
+\end{figure}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.2136\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8963\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9756\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9144\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Protocole} & \textbf{Demande H (ms)} & \textbf{Attente mutex (ms)} & \textbf{Depuis libération (ms)} \\ \hline
+Sans protocole & 100,037 & 2 403,514 & 2 403,551 \\ \hline
+Héritage & 100,202 & 400,047 & 400,250 \\ \hline
+Plafond 30 & 500,291 & 0,043 & 400,334 \\ \hline
+\end{tabularx}
+\end{center}
+
+\subsubsection*{Interprétation}
+
+Sans protocole, M préempte B pendant que H attend le verrou. Avec héritage, le blocage de H élève B à la priorité 30 jusqu’au déverrouillage et M ne peut plus la préempter. Le plafond 30 élève B dès l’acquisition. Sur ce FIFO mono-CPU, B et H sont alors au même rang jusqu’à la libération du mutex.
+
+Avec le plafond, H ne formule sa demande que vers 500 ms alors qu’elle est libérée à 100 ms. Son attente dans pthread\_mutex\_lock est presque nulle. Le retard à partir de la libération nominale reste proche de 400 ms.
+
+\answer{4}{Affinités sur deux CPU}
+
+B et H restent sur le CPU logique 4. M est exécutée sur le CPU logique 5. Les trois politiques de mutex utilisent les mêmes temps de travail et de réveil.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP5/chart-2.pdf}
+\caption{Chronogramme avec séparation des affinités.}
+\end{figure}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.2136\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8963\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9756\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9144\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Protocole} & \textbf{Demande H (ms)} & \textbf{Attente mutex (ms)} & \textbf{Depuis libération (ms)} \\ \hline
+Sans protocole & 100,017 & 400,236 & 400,253 \\ \hline
+Héritage & 100,013 & 400,181 & 400,194 \\ \hline
+Plafond 30 & 500,344 & 0,041 & 400,386 \\ \hline
+\end{tabularx}
+\end{center}
+
+Sur deux CPU, M continue son calcul sans reprendre le CPU de B. L’inversion due à M disparaît. Le blocage résiduel de H vient de la section critique de B. Le plafond reste fixé à 30, la plus haute priorité autorisée à prendre ce mutex. Avec un plafond de 20, l’essai donne EINVAL (22) à H.
+
+\answer{5}{Lien avec le TD 4, exercice 3}
+
+Dans le TD, H est libérée à t = 2 et exécute trois unités. Sans protocole, M occupe six unités et H obtient le verrou à t = 10, finit à t = 13, et sa réponse vaut 11. Avec héritage, H obtient le verrou à t = 4, finit à t = 7, et sa réponse vaut 5. Le TP retrouve la différence entre blocage prolongé par M et blocage limité au travail résiduel de B.
+
+\exercise{3}{Communication en mémoire partagée}
+
+\answer{1}{Dépôt dans l’anneau à 1 kHz}
+
+Le producteur ouvre l’objet POSIX puis initialise un anneau partagé de 64 places. Il émet 5 000 échantillons numérotés à intervalles absolus de 1 ms. L’horodatage d’émission précède le dépôt. Si l’anneau est plein, l’échantillon est abandonné et compté. Le consommateur est lancé après l’initialisation.
+
+\answer{2}{Retrait et fin de production}
+
+Le consommateur attend non\_vide au plus deux secondes avec une échéance CLOCK\_MONOTONIC. Il vérifie le prédicat dans une boucle, retire une entrée et horodate sa réception après la libération du mutex. La fin de production permet de terminer même après des pertes. Les numéros manquants incluent les trous au début, au milieu et à la fin.
+
+\answer{3}{Statistiques de latence}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.1105\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.0550\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8745\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9578\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9856\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.0827\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9339\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Charge} & \textbf{Reçus} & \textbf{Perdus} & \textbf{Min. µs} & \textbf{Moy. µs} & \textbf{Max. µs} & \textbf{Gigue µs} \\ \hline
+repos & 15 000 & 0 & 1,721 & 13,078 & 207,999 & 206,278 \\ \hline
+charge & 15 000 & 0 & 1,529 & 5,186 & 643,302 & 641,773 \\ \hline
+\end{tabularx}
+\end{center}
+
+Chaque ligne regroupe trois séries de 5 000 émissions. La moyenne utilise tous les échantillons reçus. La gigue est l’écart maximal entre deux observations de la condition, soit maximum moins minimum.
+
+\answer{4}{Synchronisation entre processus}
+
+PTHREAD\_PROCESS\_SHARED permet aux deux processus d’utiliser le mutex et la condition placés dans la même zone mmap. PTHREAD\_PRIO\_INHERIT relève temporairement la priorité du détenteur si un participant plus prioritaire attend. La condition règle l’attente sur tampon vide. Le mutex protège les indices et l’occupation pendant les transitions.
+
+\answer{5}{Comparaison de l’anneau et du FIFO nommé}
+
+Le FIFO transporte la même structure et utilise les mêmes priorités. Une écriture tient dans PIPE\_BUF. Si le tube est saturé, l’écriture non bloquante renvoie EAGAIN et l’échantillon est compté comme perdu. Le lecteur reconstitue les enregistrements du flux et borne l’attente avec poll.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.2691\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.1898\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8567\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9677\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9519\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.0153\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9201\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8294\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Transport} & \textbf{Charge} & \textbf{Perdus} & \textbf{Min. µs} & \textbf{Moy. µs} & \textbf{P99 µs} & \textbf{Max. µs} & \textbf{Gigue µs} \\ \hline
+Anneau & repos & 0 & 1,721 & 13,078 & 36,964 & 207,999 & 206,278 \\ \hline
+Tube & repos & 0 & 1,797 & 15,572 & 46,363 & 652,126 & 650,329 \\ \hline
+Anneau & charge & 0 & 1,529 & 5,186 & 24,941 & 643,302 & 641,773 \\ \hline
+Tube & charge & 0 & 1,498 & 3,940 & 19,366 & 588,767 & 587,269 \\ \hline
+\end{tabularx}
+\end{center}
+
+Au repos, l’anneau a une moyenne, un P99 et une gigue plus faibles. Sous la charge testée, le tube a une moyenne et un P99 plus faibles. Aucun échantillon n’est perdu. La mémoire partagée évite les copies dans le tampon noyau du tube et permet de choisir la capacité et la politique de synchronisation. Le coût des réveils, la contention et l’hôte influencent les deux mécanismes.
+
+\answer{6}{Mort du détenteur}
+
+Un mutex PTHREAD\_MUTEX\_ROBUST permet au prochain acquéreur de recevoir EOWNERDEAD avec le verrou acquis. Il faut vérifier et réparer l’état partagé, appeler pthread\_mutex\_consistent puis libérer le verrou. Un déverrouillage sans mise en cohérence peut rendre le mutex irrécupérable.
+
+La démonstration fait sortir volontairement le fils pendant une modification. Le père observe EOWNERDEAD (130), restaure l’état et verrouille de nouveau avec succès. L’expérience de récupération est séparée du benchmark.
+
+\noindent\href{https://www.man7.org/linux/man-pages/man3/pthread_mutexattr_setrobust.3.html}{\underline{Linux man-pages --- pthread\_mutexattr\_setrobust}}
+
+\noindent\href{https://www.man7.org/linux/man-pages/man3/pthread_mutex_timedlock.3p.html}{\underline{POSIX --- plafond et validation de la priorité au verrouillage}}
+
+\tpappendix{Captures et traces}
+
+Les CSV de l’archive contiennent les relevés de page, les événements horodatés et les échantillons IPC. Chaque tracé est aussi fourni au format SVG.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP5/figure-01.png}
+\caption{A et C6  /  Contrôle en direct de mlockall et récupération du mutex robuste.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP5/figure-02.png}
+\caption{B  /  Extrait des traces d’inversion affiché depuis le journal.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP5/figure-03.png}
+\caption{C  /  Capture directe des essais FIFO et mémoire partagée.}
+\end{figure}

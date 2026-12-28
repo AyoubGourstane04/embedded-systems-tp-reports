@@ -1,0 +1,14 @@
+Linux 6.18.33.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+$ readelf -A hello | grep Tag_CPU_arch
+  Tag_CPU_arch: v6KZ
+$ qemu-arm -cpu arm1176 ./hello
+PID = 461
+sizeof(long) = 4
+sizeof(void *) = 4
+QEMU ARM1176 | CLOCK_MONOTONIC | 200 x 500 ms per test
+$ qemu-arm -cpu arm1176 ./blink led idle.csv
+min=500.193 moy=500.659 max=506.931 gigue=6.738 derive=131.796 ms
+$ yes >/dev/null &  # twice
+$ qemu-arm -cpu arm1176 ./blink led load.csv
+min=500.204 moy=500.584 max=506.620 gigue=6.416 derive=116.829 ms
+ARM1176 timing complete

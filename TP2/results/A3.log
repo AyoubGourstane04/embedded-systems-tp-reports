@@ -1,0 +1,18 @@
+$ ./fils 2 zombie &
+$ ps -o pid,ppid,stat,cmd --ppid 748
+    PID    PPID STAT CMD
+    750     748 Z+   [fils] <defunct>
+    751     748 Z+   [fils] <defunct>
+$ ./fils 2 orphelin &
+fils 0 PID=805 PPID=803
+fils 1 PID=806 PPID=803
+$ ps -o pid,ppid,stat,cmd -p 805,806
+    PID    PPID STAT CMD
+    805     330 S+   ./fils 2 orphelin
+    806     330 S+   ./fils 2 orphelin
+    PID COMMAND         COMMAND
+    330 Relay(333)      /init
+$ ./lance   # sortie de ls -l /etc enregistrée
+duree = 4.975 ms, code retour = 0
+wait PID=750 WIFEXITED=1 WEXITSTATUS=10
+wait PID=751 WIFEXITED=1 WEXITSTATUS=11

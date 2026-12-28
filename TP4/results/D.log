@@ -1,0 +1,30 @@
+=== FIFO 50 avec boucle bornee a 4 s, CPU 4 ===
+top - 01:17:51 up 6 min,  2 users,  load average: 1.62, 1.05, 0.47
+   1580 root     -51   0    2636   1560   1464 R 100.0   0.0   0:00.21 spin
+top - 01:17:52 up 6 min,  2 users,  load average: 1.62, 1.05, 0.47
+   1580 root     -51   0    2636   1560   1464 R  99.0   0.0   0:01.21 spin
+top - 01:17:53 up 6 min,  2 users,  load average: 1.62, 1.05, 0.47
+   1580 root     -51   0    2636   1560   1464 R 100.0   0.0   0:02.22 spin
+top - 01:17:54 up 6 min,  2 users,  load average: 1.65, 1.06, 0.48
+   1580 root     -51   0    2636   1560   1464 R 100.0   0.0   0:03.22 spin
+temps_mural_s=4.000 temps_cpu_s=3.998 part_cpu_pct=99.95
+=== DEADLINE: 2/8/10 ms, travail 75 % et 150 % ===
+admis pid=1585 policy=6 runtime_us=2000 deadline_us=8000 periode_us=10000 travail_pct=75
+periodes=999 min_us=9261.606 moy_us=10040.227 max_us=20163.596 gigue_us=10901.990 duree_sup_D=4
+admis pid=1591 policy=6 runtime_us=2000 deadline_us=8000 periode_us=10000 travail_pct=150
+periodes=999 min_us=19367.699 moy_us=20000.221 max_us=20664.361 gigue_us=1296.662 duree_sup_D=1000
+=== Parametres invalides ===
+sched_setattr: errno=22 (Invalid argument) R=9000 D=8000 P=10000 us
+sched_setattr: errno=22 (Invalid argument) R=2000 D=11000 P=10000 us
+=== Admission dans un domaine a un seul CPU ===
+partition=root
+cpu effectif=11
+admis pid=1603 policy=6 runtime_us=4000 deadline_us=10000 periode_us=10000 travail_pct=75
+admis pid=1609 policy=6 runtime_us=3500 deadline_us=10000 periode_us=10000 travail_pct=75
+sched_setattr: errno=16 (Device or resource busy) R=3000 D=10000 P=10000 us
+Retour de la troisieme reservation: 16
+Partition temporaire retiree; controleurs retablis.
+=== cyclictest facultatif ===
+/tmp/tmp.gqapBgYrNY/rt-tests/usr/bin/cyclictest: error while loading shared libraries: libnuma.so.1: cannot open shared object file: No such file or directory
+cyclictest a echoue dans cette VM.
+D termine

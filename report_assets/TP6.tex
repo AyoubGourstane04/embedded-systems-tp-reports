@@ -1,0 +1,139 @@
+\exercise{1}{Premier module noyau}
+
+Le laboratoire utilise un invité QEMU x86-64 à deux CPU virtuels, sans réseau ni disque. Il démarre sur le noyau Ubuntu 7.0.0-14-generic et un initramfs temporaire. Le code est compilé avec les en-têtes du même paquet noyau, depuis WSL 2. Les modules sont chargés dans l’invité uniquement.
+
+\answer{1--2}{Construction, insertion et retrait}
+
+Kbuild fabrique hello.ko. modinfo confirme le paramètre nom, la licence GPL et le vermagic. insmod hello.ko nom=ENSA charge le module, lsmod le montre, puis rmmod le retire. dmesg affiche les salutations à l’insertion et à la sortie.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.7853\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.2147\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Contrôle} & \textbf{Observation} \\ \hline
+Version & 7.0.0-14-generic SMP preempt mod\_unload modversions \\ \hline
+Deuxième insertion & File exists ; EEXIST (17) \\ \hline
+Déchargement & Au revoir, ENSA. ; entrée absente de /proc/modules \\ \hline
+\end{tabularx}
+\end{center}
+
+\answer{3}{Compatibilité des modules}
+
+L’architecture, la configuration du noyau, les interfaces exportées et les CRC de symboles avec MODVERSIONS doivent correspondre au noyau cible. Le vermagic est un premier contrôle. La compilation croisée ARM était facultative. Les résultats présentés concernent l’invité x86-64.
+
+\answer{4}{Outils, licence et niveaux de journalisation}
+
+insmod charge le fichier indiqué. modprobe recherche par nom ou alias et consulte les dépendances et la configuration. MODULE\_LICENSE indique au chargeur la licence déclarée et intervient dans l’accès aux symboles réservés GPL et le marquage du noyau. Le module hors arbre de ce TP charge sans signature, et le noyau le signale dans son journal.
+
+pr\_info ajoute un message de niveau informatif dans le journal noyau. \texttt{printk}\allowbreak(\texttt{KERN\_ALERT} \ldots{}) émet au niveau alerte, réservé à un problème qui exige une intervention rapide.
+
+\noindent\href{https://www.kernel.org/doc/html/latest/kbuild/modules.html}{\underline{Documentation du noyau Linux --- Building External Modules}}
+
+\exercise{2}{Tampon caractère de 1 Kio}
+
+\answer{1--3}{Enregistrement et lecture}
+
+alloc\_chrdev\_region alloue le numéro de périphérique. cdev\_add installe les opérations. Dans cet invité, le majeur vaut 240 et le mineur 0. Le nœud est créé manuellement par mknod et les permissions 0666 ne s’appliquent qu’au guest du TP.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.5473\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.4527\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Appel} & \textbf{Effet sur le tampon ou le descripteur} \\ \hline
+open / release & Alloue / libère une zone de copie par ouverture. \\ \hline
+read & Lit au plus les octets valides restants. Retourne 0 à EOF. \\ \hline
+write & Écrit au plus la place restante et étend la longueur utile. \\ \hline
+llseek & Gère SET, CUR et END avec une capacité de 1 024 octets. \\ \hline
+\end{tabularx}
+\end{center}
+
+echo bonjour > /dev/tpbuf puis cat donnent bonjour. cat lit en boucle parce que read peut renvoyer une partie du flux. La boucle se termine sur 0. Si f\_pos n’avançait jamais, cat relirait les mêmes données.
+
+\answer{4--5}{Écriture partielle et positions}
+
+dd demande 2 048 octets. Le périphérique en conserve 1 024. dd signale \guillemotleft{}~ No space left on device ~\guillemotright{} après cette écriture partielle. Le test C confirme séparément le mécanisme : write de 1 200 octets retourne 1 024, puis write au même descripteur et à la position 1 024 échoue avec ENOSPC (28).
+
+Le test lit bonjour en deux appels de 2 et 5 octets, puis obtient EOF. SEEK\_CUR suit la position, SEEK\_END désigne la fin logique et SEEK\_SET permet de relire depuis le début. Une écriture après un déplacement au-delà de la fin crée un intervalle rempli de zéros.
+
+\answer{6}{Sérialisation interruptible}
+
+verrou\_io sérialise les opérations en contexte processus, notamment la zone intermédiaire et la position. mutex\_lock\_interruptible permet d’interrompre l’attente avec un signal. Le retour noyau ERESTARTSYS permet au système de redémarrer l’appel ou de remonter EINTR selon la gestion du signal. Les données partagées avec la minuterie sont aussi protégées par un spinlock.
+
+\answer{7}{Cohérence observée}
+
+Deux cat simultanés obtiennent le même bonjour. Avec deux écrivains et deux lecteurs concurrents, les 400 écritures complètes et les 400 lectures sont vérifiées. Chaque lecture voit un bloc homogène de 1 024 octets, composé uniquement de A ou de B.
+
+Un second chargement active split\_demo=1. Pour une écriture de 1 024 octets à l’origine, la variante contourne uniquement le mutex de transaction et publie deux moitiés sous spinlock, avec une pause bornée entre les deux. Le lecteur voit 512 B suivis de 512 A pendant cette fenêtre, puis 1 024 B. Le spinlock continue de protéger les bornes et l’état partagé. La variante reste désactivée par défaut.
+
+\exercise{3}{Commandes ioctl}
+
+\answer{1--2}{Interface et résultats}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.8864\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.4278\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.6858\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Commande} & \textbf{Action} & \textbf{Mesure} \\ \hline
+TPBUF\_LONGUEUR & Lit la longueur avec put\_user & 7 après \guillemotleft{}~ bonjour ~\guillemotright{} \\ \hline
+TPBUF\_RAZ & Fixe la longueur logique à 0 & 0, position du fichier inchangée \\ \hline
+Commande inconnue & Le pilote ne prend pas en charge l’opération & ENOTTY (25) \\ \hline
+\end{tabularx}
+\end{center}
+
+TPBUF\_RAZ remet la longueur logique à zéro. Il ne déplace pas les positions déjà ouvertes. Avant une nouvelle écriture à l’origine, le test utilise lseek. put\_user intervient après le relâchement du spinlock. En cas d’échec de la copie vers l’adresse utilisateur, le pilote renvoie EFAULT.
+
+\answer{3}{Identifiant et erreurs}
+
+Le caractère t sert d’identifiant dans le numéro ioctl encodé. Le pilote vérifie ce champ ainsi que le numéro complet de la commande. Le test reçoit ENOTTY tant pour une commande inconnue du bon groupe que pour un autre identifiant. C’est l’erreur conventionnelle des ioctl que le fichier ne prend pas en charge.
+
+\exercise{4}{Minuterie noyau}
+
+\answer{1}{Verrou du callback}
+
+La fonction de minuterie s’exécute en contexte softirq. Un mutex noyau peut dormir en cas de contention et ne convient pas à ce contexte. Le callback utilise spin\_lock\_irqsave pour protéger le tampon et sa longueur pendant l’ajout d’une ligne complète.
+
+\answer{2}{Copies vers et depuis l’espace utilisateur}
+
+copy\_to\_user et copy\_from\_user peuvent provoquer un défaut de page. Les copies doivent donc rester hors de la section protégée par le spinlock. read prend un instantané noyau sous le spinlock, le relâche et copie ensuite vers l’espace utilisateur. write prépare ses octets avant de tenir le spinlock.
+
+\answer{3}{Arrêt avant retrait}
+
+Le callback se réarme avec mod\_timer et jiffies + HZ. timer\_shutdown\_sync attend la fin d’un callback en cours et empêche tout réarmement. Cette opération précède cdev\_del et la libération du numéro. Elle protège contre un rappel vers du code déjà déchargé.
+
+\answer{4}{Contrôle dans l’invité}
+
+Après insmod avec timer\_enabled=1, cat a lu 3 lignes. Les trois premières sont tick 1, tick 2 et tick 3. Le module a ensuite été retiré et le journal confirme l’arrêt normal de l’invité.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP6/figure-01.png}
+\caption{Capture directe du second essai dans la console série QEMU.}
+\end{figure}
+
+\noindent\href{https://kernel.org/doc/html/latest/driver-api/basics.html}{\underline{Documentation du noyau Linux --- cycle de vie des timers}}
+
+\tpappendix{Traces de vérification}
+
+Les deux captures de cette page montrent des extraits du journal série réel après l’exécution. La capture de la minuterie à la page précédente a été prise sur sa console d’exécution.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP6/figure-02.png}
+\caption{A  /  Métadonnées, insertion répétée et messages dmesg.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP6/figure-03.png}
+\caption{B et C  /  EOF, écriture partielle, commandes ioctl et concurrence.}
+\end{figure}
+
+\subsubsection*{Traces complémentaires}
+
+Voir \texttt{build.log} et \texttt{guest.log}. Sans \texttt{vmlinux}, Kbuild ignore la BTF. Le chargement réussit.

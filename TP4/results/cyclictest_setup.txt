@@ -1,0 +1,7 @@
+Get:1 http://archive.ubuntu.com/ubuntu resolute/universe amd64 rt-tests amd64 2.9-1ubuntu1 [141 kB]
+Fetched 141 kB in 1s (252 kB/s)
+W: Download is performed unsandboxed as root as file '/tmp/tmp.gqapBgYrNY/rt-tests/rt-tests_2.9-1ubuntu1_amd64.deb' couldn't be accessed by user '_apt'. - pkgAcquire::Run (13: Permission denied)
+Get:1 http://archive.ubuntu.com/ubuntu resolute/main amd64 libnuma1 amd64 2.0.19-1build1 [23.7 kB]
+Get:2 http://archive.ubuntu.com/ubuntu resolute/universe amd64 rt-tests amd64 2.9-1ubuntu1 [141 kB]
+Fetched 165 kB in 1s (293 kB/s)
+W: Download is performed unsandboxed as root as file '/tmp/tmp.SyQGOx0OEY/libnuma1_2.0.19-1build1_amd64.deb' couldn't be accessed by user '_apt'. - pkgAcquire::Run (13: Permission denied)

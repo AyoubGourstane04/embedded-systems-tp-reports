@@ -1,0 +1,3 @@
+grep '^processor' /proc/cpuinfo | wc -l
+ps aux --sort=-%mem | head -n 6
+ps -u "$(id -un)" --no-headers | wc -l

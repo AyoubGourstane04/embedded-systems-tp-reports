@@ -1,0 +1,15 @@
+$ ./fautes 0   (phase, ms, mineurs, majeurs)
+page=4096 memlock_soft=67108864 memlock_hard=67108864 mode=allocation option=0
+verrouillage,0.000335,2,0
+allocation,0.004040,1,0
+premier_parcours,19.193240,16382,0
+second_parcours,0.117515,0,0
+$ ./fautes 1   (phase, ms, mineurs, majeurs)
+page=4096 memlock_soft=67108864 memlock_hard=67108864 mode=allocation option=1
+verrouillage,0.119659,52,0
+allocation,9.037147,8193,0
+premier_parcours,0.115407,0,0
+second_parcours,0.109048,0,0
+$ ./robuste
+pthread_mutex_lock -> 130 (Owner died), etat partiel=-1
+Etat repare=0, verrou reutilisable.

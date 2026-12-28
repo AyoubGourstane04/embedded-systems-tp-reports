@@ -1,0 +1,7 @@
+evenement,temps_ns,cpu,errno
+B_verrou,327740,4,0
+M_debut,200046176,5,0
+B_avant_liberation,500329434,4,0
+H_demande,500344032,4,0
+H_acquisition,500385520,4,0
+M_fin,2200154340,5,0

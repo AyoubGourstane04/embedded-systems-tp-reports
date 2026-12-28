@@ -1,0 +1,66 @@
+=== INVITE TP6 ===
+Linux (none) 7.0.0-14-generic #14-Ubuntu SMP PREEMPT_DYNAMIC Mon Apr 13 11:09:53 UTC 2026 x86_64 GNU/Linux
+CPU virtuels: 2
+Guest RAM temporaire, sans reseau ni disque.
+=== A : module hello ===
+$ modinfo hello
+filename:       hello.ko
+description:    TP6 - module minimal
+license:        GPL
+parm:           nom:Nom a saluer
+srcversion:     777BA30FC52BD7ACCFEF135
+depends:        
+vermagic:       7.0.0-14-generic SMP preempt mod_unload modversions 
+$ insmod ./hello.ko nom=ENSA
+hello                  12288  0 
+$ insmod ./hello.ko nom=ENSA   # insertion repetee
+insmod: can't insert './hello.ko': File exists
+Deuxieme insmod: statut 17
+$ rmmod hello
+[    0.379983] hello: loading out-of-tree module taints kernel.
+[    0.379993] hello: module verification failed: signature and/or required key missing - tainting kernel
+[    0.380266] hello: Bonjour, ENSA !
+[    0.388898] hello: Au revoir, ENSA.
+=== B : tpbuf, ecriture, lecture et concurrence ===
+$ mknod /dev/tpbuf c 240 0
+crw-rw-rw-    1 0        0         240,   0 Dec 27 01:49 /dev/tpbuf
+$ echo bonjour > /dev/tpbuf; cat /dev/tpbuf
+bonjour
+Deux cat simultanes: deux sorties identiques.
+$ dd if=/dev/zero of=/dev/tpbuf bs=2048 count=1
+dd: error writing '/dev/tpbuf': No space left on device
+1+0 records in
+0+0 records out
+dd a termine avec statut 1 apres ecriture partielle.
+Octets lisibles apres dd: 1024
+=== B–C : test C, positions, concurrence et ioctl ===
+lseek SET/CUR/END; read = 2 + 5, contenu=bonjour, puis EOF=0
+ioctl LONGUEUR = 7
+ioctl RAZ: longueur = 0, position reste 7
+write 1200 -> 1024; write suivant -> ENOSPC (28)
+ioctl inconnu, avec et sans le bon magic -> ENOTTY (25)
+ecart apres seek: cinq octets nuls puis a
+Concurrence: 400 ecritures, 400 lectures homogenes sur 1024 octets.
+Tous les tests C tpbuf ont reussi.
+=== B7 : retrait du mutex de transaction, essai controle ===
+$ insmod ./tpbuf.ko split_demo=1
+$ mknod /dev/tpbuf c 240 0
+crw-rw-rw-    1 0        0         240,   0 Dec 27 01:49 /dev/tpbuf
+Sans mutex de transaction: 512 B puis 512 A; apres commit: 1024 B.
+=== D : minuterie noyau ===
+$ insmod ./tpbuf.ko timer_enabled=1
+$ mknod /dev/tpbuf c 240 0
+crw-rw-rw-    1 0        0         240,   0 Dec 27 01:49 /dev/tpbuf
+$ cat /dev/tpbuf
+tick 1
+tick 2
+tick 3
+$ rmmod tpbuf
+[    0.403370] tpbuf: charge, majeur=240 mineur=0 minuterie=0
+[    0.427766] tpbuf: decharge
+[    0.453191] tpbuf: charge, majeur=240 mineur=0 minuterie=0
+[    0.586640] tpbuf: decharge
+[    0.619073] tpbuf: charge, majeur=240 mineur=0 minuterie=1
+[    4.650295] tpbuf: decharge
+TP6_GUEST_OK
+[    6.684622] reboot: Power down

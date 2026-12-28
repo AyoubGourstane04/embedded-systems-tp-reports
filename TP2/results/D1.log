@@ -1,0 +1,8 @@
+$ ./serveur_unix &
+ecoute: /tmp/tp2.sock
+$ ./client_unix "Bonjour socket"
+BONJOUR SOCKET
+$ printf 'deuxieme ligne\nligne suivante\n' | nc -N -U /tmp/tp2.sock
+DEUXIEME LIGNE
+LIGNE SUIVANTE
+Socket nettoye apres SIGTERM.

@@ -1,0 +1,6 @@
+pere PID=803 mode=orphelin
+cree i=0 PID=805
+fils 0 PID=805 PPID=803
+cree i=1 PID=806
+fils 1 PID=806 PPID=803
+pere sort avant ses fils

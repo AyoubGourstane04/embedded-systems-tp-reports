@@ -1,0 +1,9 @@
+Linux 6.18.33.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+$ gcc -Wall -Wextra -O2 blink.c -o blink
+200 x 500 ms | CLOCK_MONOTONIC | WSL 2
+$ ./blink led idle.csv
+min=500.161 moy=500.319 max=500.678 gigue=0.517 derive=63.823 ms
+$ yes >/dev/null &  # twice
+$ ./blink led load.csv
+min=500.124 moy=500.203 max=500.338 gigue=0.214 derive=40.539 ms
+TP1 timing complete

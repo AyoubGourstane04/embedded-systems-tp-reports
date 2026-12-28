@@ -1,0 +1,29 @@
+=== A: ./rm A 4 30 ===
+    TID PSR CLS RTPRIO COMMAND
+   1351   2  TS      - rm
+   1353   4  FF      3 tau1
+   1354   4  FF      2 tau2
+   1355   4  FF      1 tau3
+ensemble=A cpu=4 fenetre_s=30 mlock=ok
+tau1 prio=3 C=10 T=40 cycles=750 Rmax_ms=14.879 manquees=0
+tau2 prio=2 C=20 T=60 cycles=500 Rmax_ms=34.886 manquees=0
+tau3 prio=1 C=30 T=120 cycles=250 Rmax_ms=104.926 manquees=0
+=== B: ./rm B 4 30 ===
+    TID PSR CLS RTPRIO COMMAND
+   1429   6  TS      - rm
+   1431   4  FF      3 tau1
+   1432   4  FF      2 tau2
+ensemble=B cpu=4 fenetre_s=30 mlock=ok
+tau1 prio=3 C=20 T=50 cycles=600 Rmax_ms=20.869 manquees=0
+tau2 prio=2 C=40 T=70 cycles=429 Rmax_ms=80.842 manquees=343
+=== inverse: ./rm inverse 4 30 ===
+    TID PSR CLS RTPRIO COMMAND
+   1501   0  TS      - rm
+   1503   4  FF      1 tau1
+   1504   4  FF      2 tau2
+   1505   4  FF      3 tau3
+ensemble=inverse cpu=4 fenetre_s=30 mlock=ok
+tau1 prio=1 C=10 T=40 cycles=750 Rmax_ms=80.938 manquees=500
+tau2 prio=2 C=20 T=60 cycles=500 Rmax_ms=50.908 manquees=0
+tau3 prio=3 C=30 T=120 cycles=250 Rmax_ms=30.888 manquees=0
+C termine

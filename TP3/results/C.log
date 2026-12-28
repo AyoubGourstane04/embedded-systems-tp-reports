@@ -1,0 +1,8 @@
+C | 4 threads x 200 000 operations | 5 essais par cas
+Plateforme   Lectures       Mutex (ms)         RW-lock (ms)
+pc              90%           42.009              200.933
+pc              50%           49.250              105.527
+pc              10%           44.172               72.521
+pc_mono         90%           10.944               14.217
+pc_mono         50%           12.303               22.337
+pc_mono         10%           11.423               20.400

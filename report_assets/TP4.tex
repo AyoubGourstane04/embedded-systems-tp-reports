@@ -1,0 +1,194 @@
+\exercise{1}{Latence de réveil}
+
+Mesures sous Ubuntu dans WSL 2, noyau 6.18.33.2 PREEMPT\_DYNAMIC. Les essais A et B exécutent la même boucle sur le CPU logique 4. Les essais en charge ajoutent deux processus yes de politique normale sur ce même CPU. Les séries se succèdent.
+
+\answer{1--2}{Échéances absolues et mesures}
+
+L’échéance du cycle k est l’instant initial plus k fois la période. \texttt{clock\_nanosleep}\allowbreak(\texttt{CLOCK\_MONOTONIC}, \texttt{TIMER\_ABSTIME}, \ldots{}) attend cet instant. Un retard ne décale donc pas les échéances suivantes. Après une longue interruption, une échéance déjà passée peut produire un retour immédiat.
+
+La latence est l’instant observé après le réveil moins l’instant théorique. Chaque essai comprend 6 000 cycles de 10 ms. Les CSV contiennent les latences en ns. Les six classes de l’histogramme sont définies en µs.
+
+\answer{3}{Histogramme comparatif}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP4/chart-1.pdf}
+\caption{Distribution des latences de réveil.}
+\end{figure}
+
+Échelle verticale log10(effectif + 1). Les graduations indiquent les effectifs réels. Une classe vide n’a pas de barre.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.9572\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.7218\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8468\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8745\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8884\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9578\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.7535\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Condition} & \textbf{< 50} & \textbf{50--<100} & \textbf{100--<200} & \textbf{200--<500} & \textbf{500--<1000} & \textbf{\ensuremath{\geq} 1000} \\ \hline
+OTHER au repos & 0 & 145 & 4094 & 1560 & 182 & 19 \\ \hline
+OTHER en charge & 0 & 5954 & 13 & 9 & 11 & 13 \\ \hline
+FIFO au repos & 266 & 2462 & 2430 & 694 & 134 & 14 \\ \hline
+FIFO en charge & 5881 & 24 & 14 & 52 & 26 & 3 \\ \hline
+\end{tabularx}
+\end{center}
+
+Le maximum OTHER vaut 13 407,248 µs au repos et 9 314,302 µs en charge. Le maximum baisse dans cette paire de mesures. Le résultat peut varier avec l’activité de la VM et de l’hôte.
+
+\exercise{2}{Politique FIFO et mémoire}
+
+\answer{1}{Résultats par politique et condition}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=2.2606\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.6742\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.6643\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.7040\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.6968\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Condition} & \textbf{Min. µs} & \textbf{Moy. µs} & \textbf{Max. µs} & \textbf{P99 µs} \\ \hline
+OTHER au repos & 67,398 & 199,611 & 13 407,248 & 817,215 \\ \hline
+OTHER en charge & 52,675 & 66,779 & 9 314,302 & 81,651 \\ \hline
+FIFO au repos & 16,082 & 138,796 & 1 713,365 & 750,538 \\ \hline
+FIFO en charge & 2,797 & 14,487 & 1 481,074 & 384,014 \\ \hline
+FIFO en charge sans mlockall & 2,767 & 11,947 & 1 347,724 & 93,091 \\ \hline
+\end{tabularx}
+\end{center}
+
+P99 est le 5 940e retard après tri des 6 000 mesures. Chaque ligne correspond à une minute de mesure.
+
+\answer{2}{Priorité et verrouillage des pages}
+
+ps affiche la classe TS pour OTHER et FF pour FIFO. RTPRIO vaut 80 sous FIFO. chrt -p confirme la politique. Une tâche FIFO réveillée peut interrompre les deux processus yes de politique normale sur le CPU testé.
+
+mlockall(MCL\_CURRENT | MCL\_FUTURE) garde les pages en mémoire lorsqu’il réussit. Le maximum en charge vaut 1 481,074 µs avec l’appel et 1 347,724 µs sans l’appel. Une seule paire de mesures ne permet pas d’isoler les défauts de page de la variabilité de la VM.
+
+\answer{3}{Limitation de la bande passante temps réel}
+
+sched\_rt\_period\_us vaut 1 000 000 et sched\_rt\_runtime\_us vaut 950 000. Pour une boucle chrt -f 50 bornée à quatre secondes, top indique 99 à 100 \% et la mesure interne donne 99,95 \% de temps CPU. CONFIG\_RT\_GROUP\_SCHED est désactivé. Dans cette configuration, le ratio 95 \% sert à l’admission DEADLINE et ne plafonne pas cette tâche FIFO. Le quota n’a pas été modifié.
+
+\answer{4}{Portée du maximum mesuré}
+
+Le maximum des cinq séries est de 13 407,248 µs pour OTHER au repos. C’est un extrême empirique. Les interruptions, les zones du noyau peu préemptibles et la planification du CPU virtuel et de son hôte peuvent accroître le retard lors d’un autre essai.
+
+\exercise{3}{Rate Monotonic}
+
+Chaque essai dure 30 s. Toutes les tâches sont FIFO sur le CPU 4. Une activation consomme son WCET en temps CPU du thread. La réponse est mesurée entre le lancement théorique et la fin du travail. Une réponse strictement supérieure à la période compte comme échéance manquée.
+
+\answer{1--3}{Théorie et mesures}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.2850\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8091\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.1303\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.1541\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.8448\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.7767\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Ensemble} & \textbf{Tâche} & \textbf{R th. ms} & \textbf{R max. ms} & \textbf{Cycles} & \textbf{Man\-quées} \\ \hline
+A & \ensuremath{\tau}1 & 10 & 14,879 & 750 & 0 \\ \hline
+A & \ensuremath{\tau}2 & 30 & 34,886 & 500 & 0 \\ \hline
+A & \ensuremath{\tau}3 & 100 & 104,926 & 250 & 0 \\ \hline
+B & \ensuremath{\tau}1 & 20 & 20,869 & 600 & 0 \\ \hline
+B & \ensuremath{\tau}2 & 80 & 80,842 & 429 & 343 \\ \hline
+A inversé & \ensuremath{\tau}1 & 60 & 80,938 & 750 & 500 \\ \hline
+A inversé & \ensuremath{\tau}2 & 50 & 50,908 & 500 & 0 \\ \hline
+A inversé & \ensuremath{\tau}3 & 30 & 30,888 & 250 & 0 \\ \hline
+\end{tabularx}
+\end{center}
+
+Le calcul idéal cherche le point fixe R(i) = C(i) + \ensuremath{\Sigma} ceil(R(i)/T(j)) C(j), en sommant sur les tâches de priorité plus haute. Pour B, la récurrence de \ensuremath{\tau}2 donne 40 \ensuremath{\rightarrow} 60 \ensuremath{\rightarrow} 80 ms. Avec A inversé, \ensuremath{\tau}1 subit 20 + 30 ms d’interférence et atteint 60 ms pour une période de 40 ms.
+
+Le relevé A cumule 0 échéance manquée. B en relève 343 pour \ensuremath{\tau}2. Avec les priorités inversées, \ensuremath{\tau}1 en relève 500. Son résultat idéal est exactement à 60 ms. Un léger retard peut y faire intervenir la prochaine activation de \ensuremath{\tau}2, ce qui est compatible avec le maximum proche de 81 ms.
+
+\answer{4}{Utilisation et test de Liu et Layland}
+
+U(A) = 10/40 + 20/60 + 30/120 = 0,833. La borne suffisante pour trois tâches vaut 0,780. A dépasse la borne, mais le calcul des temps de réponse confirme la faisabilité idéale sous RM. Pour B, U = 20/50 + 40/70 = 0,971 contre une borne de 0,828. R(2) = 80 > 70 ms démontre l’échec sous RM.
+
+\exercise{4}{Périodes et réservations}
+
+\answer{1--2}{Cycle normal et dépassement du budget}
+
+La réservation utilise 2 ms de budget CPU, une échéance relative de 8 ms et une période de 10 ms. Les 1 000 itérations donnent 999 intervalles entre départs. La gigue est le maximum moins le minimum.
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=1.2096\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9816\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9419\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9221\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=0.9447\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Travail} & \textbf{Min. µs} & \textbf{Moy. µs} & \textbf{Max. µs} & \textbf{Gigue µs} \\ \hline
+75 \% & 9 261,606 & 10 040,227 & 20 163,596 & 10 901,990 \\ \hline
+150 \% & 19 367,699 & 20 000,221 & 20 664,361 & 1 296,662 \\ \hline
+\end{tabularx}
+\end{center}
+
+À 75 \%, le travail demande 1,5 ms de CPU. À 150 \%, il en demande 3 ms pour un budget de 2 ms. La durée murale moyenne entre le départ effectif et la fin vaut 1,542 et 11,012 ms respectivement. À 150 \%, 1000 travaux sur 1 000 durent plus de 8 ms après leur départ effectif.
+
+sched\_yield abandonne le budget restant et reporte le cycle jusqu’à la prochaine recharge. Lors d’un dépassement, CBS suspend la tâche jusqu’au réapprovisionnement du budget. L’instant de départ mesuré est un point du programme utilisateur. Il ne donne pas la date limite interne du noyau.
+
+\answer{3}{Paramètres refusés}
+
+Les deux cas donnent EINVAL (22). Le premier a runtime = 9 ms et deadline = 8 ms. Le second a deadline = 11 ms et period = 10 ms. Le noyau exige runtime \ensuremath{\leq} deadline \ensuremath{\leq} period.
+
+\answer{4}{Contrôle d’admission}
+
+Une partition cpuset temporaire limite le domaine à un CPU. Le premier processus réserve 0,40, le deuxième 0,35. Le troisième demande 0,30. Les deux premiers sont admis et le troisième reçoit EBUSY (16). Le total demandé vaut 1,05, au-delà du plafond de 0,95 de ce domaine.
+
+Le plafond DEADLINE s’applique au domaine d’ordonnancement. L’essai sur un seul CPU impose la contrainte demandée. La partition et l’activation temporaire du contrôleur cpuset ont été retirées après l’essai.
+
+\answer{5}{EDF avec réservation et priorités fixes}
+
+\begin{center}
+\small
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\linewidth}{|>{\hsize=0.6901\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.1660\hsize\linewidth=\hsize\raggedright\arraybackslash}X|>{\hsize=1.1439\hsize\linewidth=\hsize\raggedright\arraybackslash}X|}
+\hline
+\textbf{Critère} & \textbf{DEADLINE} & \textbf{FIFO + RM} \\ \hline
+Ordre & Échéance absolue la plus proche & Priorités fixes par période \\ \hline
+Contrôle & Admission dans le domaine & Analyse des réponses par tâche \\ \hline
+Paramètres & Budget, échéance, période & Priorité et paramètres applicatifs \\ \hline
+Surcharge & Budget épuisé, tâche suspendue & Tâches de faible priorité retardées \\ \hline
+\end{tabularx}
+\end{center}
+
+FIFO + RM suppose que le développeur définit les priorités et vérifie les temps de réponse. DEADLINE combine EDF avec un serveur à bande passante constante (CBS). L’admission réserve une fraction de CPU. Les garanties dépendent du modèle de tâche, du budget déclaré, du domaine et de l’environnement.
+
+\answer{6}{Comparaison optionnelle avec cyclictest}
+
+cyclictest, extrait du paquet rt-tests, a exécuté 6 000 réveils à 10 ms avec FIFO 80, mémoire verrouillée et affinité CPU 4. Minimum 11 µs, moyenne 135 µs, maximum 3502 µs. Le programme du TP en FIFO au repos donne un maximum de 1 713,365 µs.
+
+cyclictest a aussi demandé une latence de 0 µs à /dev/cpu\_dma\_latency pendant le test. La comparaison porte sur deux exécutions du même noyau WSL 2. Elle ne mesure pas l’effet d’un passage à PREEMPT\_RT.
+
+\subsubsection*{Références techniques}
+
+\noindent\href{https://www.kernel.org/doc/html/latest/scheduler/sched-deadline.html}{\underline{Documentation du noyau Linux --- Deadline Task Scheduling}}
+
+\noindent\href{https://man7.org/linux/man-pages/man2/sched_getattr.2.html}{\underline{Linux man-pages --- sched\_setattr(2) et codes d’erreur}}
+
+Les CSV enregistrent les temps bruts en ns pour permettre le contrôle des calculs.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP4/figure-01.png}
+\caption{Capture directe du terminal cyclictest avec le résultat final.}
+\end{figure}
+
+\tpappendix{Relevés du terminal}
+
+Les captures montrent les commandes et résultats observés. Les extraits affichés après les essais sont identifiés comme relecture des journaux.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP4/figure-02.png}
+\caption{A--B  /  Extrait des retards et politiques relevées par chrt.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP4/figure-03.png}
+\caption{C  /  Tâches FIFO et relevés des deux premiers ensembles.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth,height=0.37\textheight,keepaspectratio]{report_assets/TP4/figure-04.png}
+\caption{D  /  Contrôle d’admission et codes d’erreur du noyau.}
+\end{figure}

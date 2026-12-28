@@ -1,0 +1,7 @@
+Linux 6.18.33.2-microsoft-standard-WSL2 x86_64 GNU/Linux
+$ readelf -A hello | grep Tag_CPU_arch
+  Tag_CPU_arch: v6KZ
+$ qemu-arm -cpu arm1176 ./hello
+PID = 461
+sizeof(long) = 4
+sizeof(void *) = 4

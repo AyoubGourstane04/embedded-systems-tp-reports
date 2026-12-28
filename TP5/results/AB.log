@@ -1,0 +1,132 @@
+=== Systeme ===
+Linux 6.18.33.2-microsoft-standard-WSL2
+RESOURCE DESCRIPTION                            SOFT     HARD UNITS
+MEMLOCK  max locked-in-memory address space 67108864 67108864 bytes
+950000
+always [madvise] never
+=== A: 32 Mio; 3 repetitions; puis pile 64 Kio ===
+page=4096 memlock_soft=67108864 memlock_hard=67108864 mode=allocation option=0
+tampon option=0 essai=1
+verrouillage,0.000438,2,0
+allocation,0.004815,1,0
+premier_parcours,46.989059,16382,0
+second_parcours,0.174220,0,0
+page=4096 memlock_soft=67108864 memlock_hard=67108864 mode=allocation option=0
+tampon option=0 essai=2
+verrouillage,0.000330,2,0
+allocation,0.004440,1,0
+premier_parcours,26.865569,16382,0
+second_parcours,0.152788,0,0
+page=4096 memlock_soft=67108864 memlock_hard=67108864 mode=allocation option=0
+tampon option=0 essai=3
+verrouillage,0.000289,2,0
+allocation,0.004541,1,0
+premier_parcours,32.323800,16382,0
+second_parcours,0.134256,0,0
+page=4096 memlock_soft=67108864 memlock_hard=67108864 mode=allocation option=1
+tampon option=1 essai=1
+verrouillage,0.121897,51,0
+allocation,17.196630,8193,0
+premier_parcours,0.131773,0,0
+second_parcours,0.126762,0,0
+page=4096 memlock_soft=67108864 memlock_hard=67108864 mode=allocation option=1
+tampon option=1 essai=2
+verrouillage,0.107686,49,0
+allocation,10.712755,8193,0
+premier_parcours,0.137378,0,0
+second_parcours,0.144476,0,0
+page=4096 memlock_soft=67108864 memlock_hard=67108864 mode=allocation option=1
+tampon option=1 essai=3
+verrouillage,0.104449,50,0
+allocation,5.295227,8193,0
+premier_parcours,0.128113,0,0
+second_parcours,0.117824,0,0
+page=4096 memlock_soft=67108864 memlock_hard=67108864 mode=pile option=0
+pile option=0 essai=1
+preparation,0.000389,2,0
+recursion,0.012965,11,0
+page=4096 memlock_soft=67108864 memlock_hard=67108864 mode=pile option=0
+pile option=0 essai=2
+preparation,0.000365,2,0
+recursion,0.012416,11,0
+page=4096 memlock_soft=67108864 memlock_hard=67108864 mode=pile option=0
+pile option=0 essai=3
+preparation,0.001296,2,0
+recursion,0.046472,11,0
+page=4096 memlock_soft=67108864 memlock_hard=67108864 mode=pile option=1
+pile option=1 essai=1
+preparation,0.050690,17,0
+recursion,0.001181,0,0
+page=4096 memlock_soft=67108864 memlock_hard=67108864 mode=pile option=1
+pile option=1 essai=2
+preparation,0.051900,17,0
+recursion,0.001203,0,0
+page=4096 memlock_soft=67108864 memlock_hard=67108864 mode=pile option=1
+pile option=1 essai=3
+preparation,0.016184,17,0
+recursion,0.000291,0,0
+=== B: inversion FIFO, priorites 10/20/30 ===
+=== mono / none ===
+PROTO=0 CPU_BH=4 CPU_M=4 plafond=30
+   0.133 ms CPU 4 B_verrou            rc=0
+ 100.037 ms CPU 4 H_demande           rc=0
+ 200.015 ms CPU 4 M_debut             rc=0
+2203.272 ms CPU 4 M_fin               rc=0
+2503.533 ms CPU 4 B_avant_liberation  rc=0
+2503.551 ms CPU 4 H_acquisition       rc=0
+attente_H_ms=2403.514435
+=== mono / inherit ===
+PROTO=1 CPU_BH=4 CPU_M=4 plafond=30
+   0.216 ms CPU 4 B_verrou            rc=0
+ 100.202 ms CPU 4 H_demande           rc=0
+ 500.236 ms CPU 4 B_avant_liberation  rc=0
+ 500.250 ms CPU 4 H_acquisition       rc=0
+ 500.306 ms CPU 4 M_debut             rc=0
+2504.547 ms CPU 4 M_fin               rc=0
+attente_H_ms=400.047410
+=== mono / protect ===
+PROTO=2 CPU_BH=4 CPU_M=4 plafond=30
+   0.265 ms CPU 4 B_verrou            rc=0
+ 500.275 ms CPU 4 B_avant_liberation  rc=0
+ 500.291 ms CPU 4 H_demande           rc=0
+ 500.334 ms CPU 4 H_acquisition       rc=0
+ 500.392 ms CPU 4 M_debut             rc=0
+2500.554 ms CPU 4 M_fin               rc=0
+attente_H_ms=0.043239
+=== multi / none ===
+PROTO=0 CPU_BH=4 CPU_M=5 plafond=30
+   0.225 ms CPU 4 B_verrou            rc=0
+ 100.017 ms CPU 4 H_demande           rc=0
+ 200.088 ms CPU 5 M_debut             rc=0
+ 500.241 ms CPU 4 B_avant_liberation  rc=0
+ 500.253 ms CPU 4 H_acquisition       rc=0
+2201.924 ms CPU 5 M_fin               rc=0
+attente_H_ms=400.236211
+=== multi / inherit ===
+PROTO=1 CPU_BH=4 CPU_M=5 plafond=30
+   0.165 ms CPU 4 B_verrou            rc=0
+ 100.013 ms CPU 4 H_demande           rc=0
+ 200.048 ms CPU 5 M_debut             rc=0
+ 500.181 ms CPU 4 B_avant_liberation  rc=0
+ 500.194 ms CPU 4 H_acquisition       rc=0
+2201.861 ms CPU 5 M_fin               rc=0
+attente_H_ms=400.180526
+=== multi / protect ===
+PROTO=2 CPU_BH=4 CPU_M=5 plafond=30
+   0.328 ms CPU 4 B_verrou            rc=0
+ 200.046 ms CPU 5 M_debut             rc=0
+ 500.329 ms CPU 4 B_avant_liberation  rc=0
+ 500.344 ms CPU 4 H_demande           rc=0
+ 500.386 ms CPU 4 H_acquisition       rc=0
+2200.154 ms CPU 5 M_fin               rc=0
+attente_H_ms=0.041488
+=== controle plafond 20 < priorite H ===
+PROTO=2 CPU_BH=4 CPU_M=4 plafond=20
+   0.256 ms CPU 4 B_verrou            rc=0
+ 100.034 ms CPU 4 H_demande           rc=0
+ 100.035 ms CPU 4 H_refus             rc=22
+ 500.354 ms CPU 4 B_avant_liberation  rc=0
+ 500.369 ms CPU 4 M_debut             rc=0
+2502.694 ms CPU 4 M_fin               rc=0
+H refuse le verrou: errno=22 (Invalid argument)
+AB termine

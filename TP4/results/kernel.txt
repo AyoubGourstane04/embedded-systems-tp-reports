@@ -1,0 +1,7 @@
+Linux DESKTOP-R9S69PD 6.18.33.2-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Thu Jun 18 21:54:43 UTC 2026 x86_64 GNU/Linux
+# CONFIG_PREEMPT_RT is not set
+CONFIG_PREEMPT_DYNAMIC=y
+# CONFIG_RT_GROUP_SCHED is not set
+rt_period_us=1000000
+rt_runtime_us=950000
+controleurs apres nettoyage: cpu memory pids

@@ -1,0 +1,1 @@
+min=500.161 moy=500.319 max=500.678 gigue=0.517 derive=63.823 ms

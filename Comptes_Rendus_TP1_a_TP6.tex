@@ -1,0 +1,135 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\usepackage[french]{babel}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{fvextra}
+\usepackage[hidelinks,unicode]{hyperref}
+
+\setstretch{1.4}
+\setlength{\parindent}{15pt}
+\setlength{\emergencystretch}{3em}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{1}
+\fvset{fontsize=\small,baselinestretch=1,breaklines=true,breakanywhere=true,
+  breaksymbolleft={},frame=single,framesep=5pt,tabsize=4}
+
+\newcommand{\studentname}{Ayoub Gourstane}
+\newcommand{\modulename}{Systèmes embarqués et temps réel}
+\newcommand{\repository}{https://github.com/AyoubGourstane04/embedded-systems-tp-reports}
+\newcommand{\repositorylink}{\href{\repository}{\underline{Dépôt GitHub des travaux pratiques}}}
+
+\expandafter\def\csname title:1\endcsname{Prise en main de l’environnement embarqué}
+\expandafter\def\csname title:2\endcsname{Processus et communication inter-processus}
+\expandafter\def\csname title:3\endcsname{Threads POSIX et synchronisation}
+\expandafter\def\csname title:4\endcsname{Ordonnancement temps réel sous Linux}
+\expandafter\def\csname title:5\endcsname{Inversion de priorité, mémoire et communication temps réel}
+\expandafter\def\csname title:6\endcsname{Pilote de périphérique à caractères Linux}
+\newcommand{\tptitle}[1]{\csname title:#1\endcsname}
+\newcommand{\tpchapter}[1]{\chapter{\tptitle{#1}}\input{report_assets/TP#1.tex}}
+
+\newcommand{\exercise}[2]{%
+  \section*{Exercice #1 : #2}%
+  \addcontentsline{toc}{section}{Exercice #1 : #2}%
+}
+\newcommand{\answer}[2]{\subsection*{#1. #2}}
+\newcommand{\tpappendix}[1]{%
+  \section*{Annexe : #1}%
+  \addcontentsline{toc}{section}{Annexe : #1}%
+}
+
+\ifdefined\OnlyTP
+  \newcommand{\reportname}{Compte rendu de travaux pratiques}
+  \newcommand{\covertitle}{\tptitle{\OnlyTP}}
+  \newcommand{\coversubtitle}{TP \OnlyTP{} --- \modulename}
+  \hypersetup{pdftitle={Compte rendu TP \OnlyTP},pdfauthor={\studentname}}
+\else
+  \newcommand{\reportname}{Comptes rendus de travaux pratiques}
+  \newcommand{\covertitle}{\modulename}
+  \newcommand{\coversubtitle}{Dossier des travaux pratiques 1 à 6}
+  \hypersetup{pdftitle={Comptes rendus de travaux pratiques 1 à 6},pdfauthor={\studentname}}
+\fi
+
+\addto\captionsfrench{\renewcommand{\chaptername}{TP}}
+
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \centering
+  \vspace*{3mm}
+  \begin{minipage}{.40\linewidth}
+    \raggedright
+    \includegraphics[height=37mm,keepaspectratio]{report_assets/UAE.png}
+  \end{minipage}\hfill
+  \begin{minipage}{.40\linewidth}
+    \raggedleft
+    \includegraphics[height=37mm,keepaspectratio]{report_assets/ensah.png}
+  \end{minipage}
+
+  \vspace{9mm}
+  {\large Université Abdelmalek Essaâdi\par}
+  {École nationale des sciences appliquées d’Al Hoceïma\par}
+
+  \vspace{15mm}
+  {\Large \textsc{\reportname}\par}
+  \vspace{4mm}
+  {\large\bfseries 3\textsuperscript{e} année d’ingénierie informatique\par}
+
+  \vspace{12mm}
+  \rule{\linewidth}{1pt}\par
+  \vspace{5mm}
+  {\LARGE\bfseries \covertitle\par}
+  \vspace{3mm}
+  {\large \coversubtitle\par}
+  \vspace{5mm}
+  \rule{\linewidth}{.7pt}\par
+
+  \vspace{11mm}
+  {\large\itshape Génie informatique, option Génie logiciel\par}
+  {Semestre 5\par}
+
+  \vspace{13mm}
+  \begin{minipage}[t]{.45\linewidth}
+    \raggedright
+    \textit{Préparé par}\par
+    \textbf{\studentname}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{.45\linewidth}
+    \raggedleft
+    \textit{Encadré par}\par
+    \textbf{Pr. Nabil Kannouf}
+  \end{minipage}
+
+  \vfill
+  \repositorylink\par
+  \vspace{5mm}
+  {\large\bfseries Année universitaire 2026--2027\par}
+\end{titlepage}
+
+\pagestyle{plain}
+\pagenumbering{arabic}
+\hypersetup{pageanchor=true}
+\pdfbookmark[0]{Table des matières}{toc}
+\begin{singlespace}
+\tableofcontents
+\end{singlespace}
+
+\ifdefined\OnlyTP
+  \setcounter{chapter}{\numexpr\OnlyTP-1\relax}
+  \tpchapter{\OnlyTP}
+\else
+  \tpchapter{1}
+  \tpchapter{2}
+  \tpchapter{3}
+  \tpchapter{4}
+  \tpchapter{5}
+  \tpchapter{6}
+\fi
+\end{document}

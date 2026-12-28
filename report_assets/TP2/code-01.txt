@@ -1,0 +1,2 @@
+waitpid(-1, NULL, WNOHANG)  ->  -1, ECHILD
+ps -o pid,ppid,stat,cmd --ppid <pere>  ->  en-tete seul

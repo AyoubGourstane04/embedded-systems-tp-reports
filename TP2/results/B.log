@@ -1,0 +1,20 @@
+$ ./tubes
+MESSAGE 0
+MESSAGE 1
+MESSAGE 2
+MESSAGE 3
+MESSAGE 4
+fils: read = 0 (EOF)
+$ ./tubes duplex
+fils: read = 0 (EOF)
+MESSAGE 0
+MESSAGE 1
+MESSAGE 2
+MESSAGE 3
+MESSAGE 4
+$ ./sigpipe
+$ echo $? -> 141
+$ ./sigpipe ignore
+write (EPIPE): Broken pipe
+$ ./compte
+lignes ps -e = 105, processus hors en-tete = 104

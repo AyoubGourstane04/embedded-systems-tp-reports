@@ -1,0 +1,104 @@
+#!/bin/sh
+set -eu
+export PATH=/bin:/sbin
+export LC_ALL=C
+if [ "$$" -ne 1 ]; then
+    echo "Cette commande est reservee a init du guest jetable." >&2
+    exit 1
+fi
+finish() {
+    status=$?
+    if [ "$status" -ne 0 ]; then
+        echo "TP6_GUEST_FAIL $status"
+        dmesg | tail -25
+    fi
+    poweroff -f
+    while :; do sleep 60; done
+}
+trap finish EXIT
+mount -t proc proc /proc
+grep -q 'tp6.disposable=1' /proc/cmdline
+mount -t devtmpfs dev /dev
+mount -t sysfs sys /sys
+echo '=== INVITE TP6 ==='
+uname -a
+printf 'CPU virtuels: '; nproc
+echo 'Guest RAM temporaire, sans reseau ni disque.'
+
+echo '=== A : module hello ==='
+echo '$ modinfo hello'
+modinfo hello
+echo '$ insmod ./hello.ko nom=ENSA'
+insmod ./hello.ko nom=ENSA
+lsmod | grep '^hello '
+echo '$ insmod ./hello.ko nom=ENSA   # insertion repetee'
+if insmod ./hello.ko nom=ENSA; then
+    echo 'Insertion repetee inattendue'; exit 1
+else
+    echo "Deuxieme insmod: statut $?"
+fi
+echo '$ rmmod hello'
+rmmod hello
+if grep -q '^hello ' /proc/modules; then exit 1; fi
+dmesg | grep 'hello:'
+
+make_node() {
+    major=$(awk '$2=="tpbuf" {print $1}' /proc/devices)
+    test -n "$major"
+    echo "$ mknod /dev/tpbuf c $major 0"
+    mknod /dev/tpbuf c "$major" 0
+    chmod 666 /dev/tpbuf
+    ls -l /dev/tpbuf
+}
+
+echo '=== B : tpbuf, ecriture, lecture et concurrence ==='
+insmod ./tpbuf.ko
+make_node
+echo '$ echo bonjour > /dev/tpbuf; cat /dev/tpbuf'
+echo bonjour > /dev/tpbuf
+cat /dev/tpbuf
+cat /dev/tpbuf > /cat1 & p1=$!
+cat /dev/tpbuf > /cat2 & p2=$!
+wait "$p1"
+wait "$p2"
+cmp /cat1 /cat2
+test "$(cat /cat1)" = bonjour
+echo 'Deux cat simultanes: deux sorties identiques.'
+echo '$ dd if=/dev/zero of=/dev/tpbuf bs=2048 count=1'
+if dd if=/dev/zero of=/dev/tpbuf bs=2048 count=1; then
+    echo 'dd a termine; controle ENOSPC ci-dessous avec test_tpbuf.'
+else
+    echo "dd a termine avec statut $? apres ecriture partielle."
+fi
+echo "Octets lisibles apres dd: $(wc -c </dev/tpbuf)"
+
+echo '=== B–C : test C, positions, concurrence et ioctl ==='
+./test_tpbuf
+rm /dev/tpbuf
+rmmod tpbuf
+
+echo '=== B7 : retrait du mutex de transaction, essai controle ==='
+echo '$ insmod ./tpbuf.ko split_demo=1'
+insmod ./tpbuf.ko split_demo=1
+make_node
+./test_tpbuf --split-demo
+rm /dev/tpbuf
+rmmod tpbuf
+
+echo '=== D : minuterie noyau ==='
+echo '$ insmod ./tpbuf.ko timer_enabled=1'
+insmod ./tpbuf.ko timer_enabled=1
+make_node
+sleep 4
+echo '$ cat /dev/tpbuf'
+cat /dev/tpbuf | tee /ticks
+grep -qx 'tick 1' /ticks
+grep -qx 'tick 2' /ticks
+grep -qx 'tick 3' /ticks
+echo '$ rmmod tpbuf'
+rmmod tpbuf
+rm /dev/tpbuf
+sleep 2
+if grep -q '^tpbuf ' /proc/modules; then exit 1; fi
+dmesg | grep 'tpbuf:'
+echo 'TP6_GUEST_OK'

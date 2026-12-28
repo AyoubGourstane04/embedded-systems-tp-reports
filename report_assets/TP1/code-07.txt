@@ -1,0 +1,5 @@
+qemu-arm -L /usr/arm-linux-gnueabihf -g 2345 ./bug_arm
+gdb-multiarch -q ./bug_arm
+(gdb) set sysroot /usr/arm-linux-gnueabihf
+(gdb) target remote 127.0.0.1:2345
+(gdb) continue

@@ -1,0 +1,4 @@
+make all && file hello_x86 hello_arm
+./hello_x86 && qemu-arm -L /usr/arm-linux-gnueabihf ./hello_arm
+arm-linux-gnueabihf-gcc -Wall -Wextra -O2 hello.c -o hello_default
+readelf -A hello_arm hello_default | grep -E "File:|Tag_CPU_arch"

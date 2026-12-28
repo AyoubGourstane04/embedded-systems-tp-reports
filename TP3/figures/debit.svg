@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE svg
+  PUBLIC '-//W3C//DTD SVG 1.0//EN'
+  'http://www.w3.org/TR/2001/REC-SVG-20010904/DTD/svg10.dtd'>
+<svg width="506" height="207" preserveAspectRatio="xMinYMin meet" viewBox="0 0 506 207" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="506" height="207"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-207)" style="clip-path: url(#clip)">
+		<g transform="">
+			<rect x="0" y="0" width="506" height="207" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(100%,100%,100%); fill-rule: evenodd;"/>
+			<text x="62" y="181" style="font-family: Arial; font-size: 9px;fill: rgb(25%,35%,45%); stroke:none;" transform="translate(0,362) scale(1,-1)">Débit (milliers d’éléments/s)</text>
+			<path d="M 62,39 L 489,39 Z" style="stroke: rgb(93%,96%,96%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="49.161474609375" y="36.0" style="font-family: Arial; font-size: 8.7px;fill: rgb(25%,35%,45%); stroke:none;" transform="translate(0,72) scale(1,-1)">0</text>
+			<path d="M 62,70.75 L 489,70.75 Z" style="stroke: rgb(93%,96%,96%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="39.484423828125" y="67.75" style="font-family: Arial; font-size: 8.7px;fill: rgb(25%,35%,45%); stroke:none;" transform="translate(0,135) scale(1,-1)">500</text>
+			<path d="M 62,102.5 L 489,102.5 Z" style="stroke: rgb(93%,96%,96%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="34.6458984375" y="99.5" style="font-family: Arial; font-size: 8.7px;fill: rgb(25%,35%,45%); stroke:none;" transform="translate(0,199) scale(1,-1)">1000</text>
+			<path d="M 62,134.25 L 489,134.25 Z" style="stroke: rgb(93%,96%,96%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="34.6458984375" y="131.25" style="font-family: Arial; font-size: 8.7px;fill: rgb(25%,35%,45%); stroke:none;" transform="translate(0,262) scale(1,-1)">1500</text>
+			<path d="M 62,166 L 489,166 Z" style="stroke: rgb(93%,96%,96%); stroke-linecap: butt; stroke-width: 1;"/>
+			<text x="34.6458984375" y="163.0" style="font-family: Arial; font-size: 8.7px;fill: rgb(25%,35%,45%); stroke:none;" transform="translate(0,326) scale(1,-1)">2000</text>
+			<path d="M 62,39 L 489,39 Z" style="stroke: rgb(25%,35%,45%); stroke-linecap: butt; stroke-width: 0.5;"/>
+			<text x="59.497314453125" y="25" style="font-family: Arial; font-size: 9px;fill: rgb(25%,35%,45%); stroke:none;" transform="translate(0,50) scale(1,-1)">1</text>
+			<text x="166.247314453125" y="25" style="font-family: Arial; font-size: 9px;fill: rgb(25%,35%,45%); stroke:none;" transform="translate(0,50) scale(1,-1)">2</text>
+			<text x="272.997314453125" y="25" style="font-family: Arial; font-size: 9px;fill: rgb(25%,35%,45%); stroke:none;" transform="translate(0,50) scale(1,-1)">8</text>
+			<text x="377.24462890625" y="25" style="font-family: Arial; font-size: 9px;fill: rgb(25%,35%,45%); stroke:none;" transform="translate(0,50) scale(1,-1)">64</text>
+			<text x="478.9892578125" y="25" style="font-family: Arial; font-size: 9px;fill: rgb(25%,35%,45%); stroke:none;" transform="translate(0,50) scale(1,-1)">1024</text>
+			<text x="366.44091796875" y="9" style="font-family: Arial; font-size: 9px;fill: rgb(25%,35%,45%); stroke:none;" transform="translate(0,18) scale(1,-1)">Capacité N (axe par catégorie)</text>
+			<polyline points="62 41.62734, 168.75 42.93228, 275.5 43.732, 382.25 49.5973, 489 162.7582" style="stroke: rgb(0%,42%,38%); stroke-linecap: butt; stroke-width: 1.8; fill: None; fill-rule: evenodd;"/>
+			<circle cx="62.0" cy="41.6273356775" r="3.15" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,42%,38%); fill-rule: evenodd;"/>
+			<circle cx="168.75" cy="42.932278013" r="3.15" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,42%,38%); fill-rule: evenodd;"/>
+			<circle cx="275.5" cy="43.732002728" r="3.15" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,42%,38%); fill-rule: evenodd;"/>
+			<circle cx="382.25" cy="49.597295036" r="3.15" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,42%,38%); fill-rule: evenodd;"/>
+			<circle cx="489.0" cy="162.758212986" r="3.15" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(0%,42%,38%); fill-rule: evenodd;"/>
+		</g>
+	</g>
+</svg>

@@ -1,0 +1,9 @@
+/mnt/c/Users/Ayoub/Desktop/embedded_sys_tps/TP2/../TP1/alpine-armv6.tar.gz: OK
+  Tag_CPU_arch: v6KZ
+3 series de 100000 allers-retours par mecanisme et configuration
+Cas taskset: CPU 0 seul, puis pere 0 et fils 1
+Configuration          Pipes (us)  Socketpair (us)
+pc                         25.545           25.325
+arm1176                    26.722           25.466
+meme_cpu                    2.008            3.293
+cpu_distincts              25.641           25.608

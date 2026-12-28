@@ -1,0 +1,3 @@
+mode,plafond_s,status,attente,sortie
+if,3,code_0,,N=1 mode=if elements=100000 somme=2500050000 attendu=2500050000 reveils_invalides=1 temps_ms=2513.066270 debit=39792.027 resultat=OK
+signal,5,timeout,"futex_do_wait,futex_do_wait,futex_do_wait,futex_do_wait,futex_do_wait",
